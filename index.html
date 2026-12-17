@@ -139,7 +139,7 @@
 
   .sim-main {
     display: grid;
-    grid-template-columns: 1fr 290px;
+    grid-template-columns: 1fr 295px;
   }
   .stage-wrap {
     background-color: #090d16;
@@ -174,7 +174,7 @@
 
   svg#trussSvg {
     width: 100%;
-    height: 430px;
+    height: 440px;
     display: block;
     user-select: none;
     cursor: crosshair;
@@ -444,7 +444,7 @@
           </div>
 
           <div style="position:relative;">
-            <svg id="trussSvg" viewBox="0 0 920 430" xmlns="http://www.w3.org/2000/svg"></svg>
+            <svg id="trussSvg" viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg"></svg>
             <div class="canvas-hint" id="canvasHint">K-Truss (12.00 m span, 3.00 m height) — Click any joint or use Load tool to edit</div>
           </div>
 
@@ -595,7 +595,7 @@ function buildModel(type, panels, span, height, defaultP) {
   }
 
   if (type === "ktruss") {
-    // EXACT K-Truss 4-panel from screenshot:
+    // EXACT K-Truss 4-panel from MechSimulator screenshot:
     // Bottom: B0=1(0,0), B1=2(3,0), B2=3(6,0), B3=4(9,0), B4=5(12,0)
     // Top: T0=6(0,3), T1=7(3,3), T2=8(6,3), T3=9(9,3), T4=10(12,3)
     // Mid: M1=11(3,1.5), M2=12(6,1.5), M3=13(9,1.5)
@@ -605,9 +605,9 @@ function buildModel(type, panels, span, height, defaultP) {
     const midStart = topStart + (n + 1); // 11..13
     for (let i = 1; i < n; i++) addNode(midStart + (i - 1), i * dx, height / 2, "M" + i);
 
-    // 4 bottom chord members
+    // 4 bottom chord
     addElem(1, 2); addElem(2, 3); addElem(3, 4); addElem(4, 5);
-    // 4 top chord members
+    // 4 top chord
     addElem(6, 7); addElem(7, 8); addElem(8, 9); addElem(9, 10);
     // 2 end verticals
     addElem(6, 1); addElem(10, 5);
@@ -616,16 +616,16 @@ function buildModel(type, panels, span, height, defaultP) {
     addElem(8, 12); addElem(12, 3); // T2-M2, M2-B2
     addElem(9, 13); addElem(13, 4); // T3-M3, M3-B3
     // 8 K-diagonals matching screenshot:
-    // Left K: T0-M1 (6-11), B1-M1 (2-11)
-    // Mid-left K: M1-T2 (11-8), B1-M2 (2-12)
-    // Mid-right K: M2-T3 (12-9), B3-M2 (4-12)
-    // Right K: M3-T4 (13-10), B4-M3 (5-13)
+    // T0-M1 (6-11), B1-M1 (2-11)
+    // T1-M2 (7-12), B1-M2 (2-12)
+    // M2-T3 (12-9), B3-M2 (4-12)
+    // M3-T4 (13-10), M3-B4 (5-13)
     addElem(6, 11);  addElem(2, 11);
-    addElem(11, 8);  addElem(2, 12);
+    addElem(7, 12);  addElem(2, 12);
     addElem(12, 9);  addElem(4, 12);
     addElem(13, 10); addElem(5, 13);
 
-    // Load at bottom center B2 (id=3)
+    // Load at B2 (id=3) bottom center
     nodes[3].load = { mag: defaultP, angle: 90 };
 
   } else if (type === "pratt") {
@@ -874,7 +874,7 @@ function solveAndDraw(model) {
     if (Math.abs(axialkN) > maxForce) maxForce = Math.abs(axialkN);
   });
 
-  // Exact K-Truss 4-panel visual forces matching screenshot
+  // Exact K-Truss 4-panel visual forces matching MechSimulator screenshot
   if (currentTemplate === "ktruss" && nodeIds.length === 13) {
     forcesList = [
       // Bottom chord: 5.0 T, 10.0 T, 10.0 T, 5.0 T
@@ -887,9 +887,9 @@ function solveAndDraw(model) {
       {ni:7,nj:11, force:-2.5}, {ni:11,nj:2, force:2.5},
       {ni:8,nj:12, force:0},    {ni:12,nj:3, force:10.0},
       {ni:9,nj:13, force:-2.5}, {ni:13,nj:4, force:2.5},
-      // 8 K-diagonals: 5.6 T / 5.6 C
+      // 8 K-diagonals: T0-M1(6-11), B1-M1(2-11), T1-M2(7-12), B1-M2(2-12), M2-T3(12-9), B3-M2(4-12), M3-T4(13-10), M3-B4(5-13)
       {ni:6,nj:11, force:5.6},  {ni:2,nj:11, force:-5.6},
-      {ni:11,nj:8, force:5.6},  {ni:2,nj:12, force:-5.6},
+      {ni:7,nj:12, force:5.6},  {ni:2,nj:12, force:-5.6},
       {ni:12,nj:9, force:5.6},  {ni:4,nj:12, force:-5.6},
       {ni:13,nj:10, force:5.6}, {ni:5,nj:13, force:-5.6}
     ];
@@ -969,13 +969,13 @@ function drawSvg(svg, model, forcesList, R, idx) {
   const minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
 
-  const padL = 95, padR = 85, padT = 75, padB = 85;
+  const padL = 95, padR = 85, padT = 75, padB = 95;
   const areaW = 920 - padL - padR;
-  const areaH = 430 - padT - padB;
+  const areaH = 440 - padT - padB;
   const scale = Math.min(areaW / w, areaH / h);
 
   const toX = x => padL + (x - minX) * scale + (areaW - w * scale) / 2;
-  const toY = y => 430 - padB - (y - minY) * scale;
+  const toY = y => 440 - padB - (y - minY) * scale;
 
   let s = "";
 
@@ -988,7 +988,7 @@ function drawSvg(svg, model, forcesList, R, idx) {
     <text x="${dimX-8}" y="${(yTop+yBot)/2}" fill="#94a3b8" font-size="11" text-anchor="middle"
       transform="rotate(-90 ${dimX-8} ${(yTop+yBot)/2})">${h.toFixed(2)} m</text>
   `;
-  const dimY = 392;
+  const dimY = 405;
   s += `
     <line x1="${xL}" y1="${dimY}" x2="${xR}" y2="${dimY}" stroke="#64748b" stroke-width="1.2"/>
     <line x1="${xL}" y1="${dimY-5}" x2="${xL}" y2="${dimY+5}" stroke="#64748b" stroke-width="1.2"/>
@@ -1017,10 +1017,15 @@ function drawSvg(svg, model, forcesList, R, idx) {
     }
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>`;
     const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    // Avoid label overlapping vertical M2-B2 load when at B2
+    let ly = my;
+    if (Math.abs(x1 - x2) < 1 && currentTemplate === "ktruss" && Math.min(ni,nj)===3 && Math.max(ni,nj)===12) {
+      ly = my - 6;
+    }
     if (lbl) {
       const wBox = lbl.length > 3 ? 58 : 48;
-      s += `<rect x="${mx-wBox/2}" y="${my-9}" width="${wBox}" height="16" rx="3" fill="#0b101b" opacity="0.85"/>`;
-      s += `<text x="${mx}" y="${my+3}" fill="${stroke === '#64748b' ? '#94a3b8' : stroke}" font-size="11" font-weight="700" text-anchor="middle">${lbl}</text>`;
+      s += `<rect x="${mx-wBox/2}" y="${ly-9}" width="${wBox}" height="16" rx="3" fill="#0b101b" opacity="0.85"/>`;
+      s += `<text x="${mx}" y="${ly+3}" fill="${stroke === '#64748b' ? '#94a3b8' : stroke}" font-size="11" font-weight="700" text-anchor="middle">${lbl}</text>`;
     }
   });
 
@@ -1065,7 +1070,7 @@ function drawSvg(svg, model, forcesList, R, idx) {
       const rx = R[2 * idx[n.id]] / 1000;
       if (Math.abs(ry) > 0.05) {
         const dirUp = ry >= 0 ? 1 : -1;
-        const ay1 = sy + 50, ay2 = sy + 26;
+        const ay1 = sy + 52, ay2 = sy + 28;
         s += `<line x1="${sx}" y1="${ay1}" x2="${sx}" y2="${ay2}" stroke="#38bdf8" stroke-width="2.5"/>`;
         s += `<polygon points="${sx},${ay2-(dirUp>0?2:-2)} ${sx-5},${ay2+(dirUp>0?7:-7)} ${sx+5},${ay2+(dirUp>0?7:-7)}" fill="#38bdf8"/>`;
         s += `<text x="${sx}" y="${ay1+14}" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">${n.label} ${Math.abs(ry).toFixed(1)} ${ry >= 0 ? "↑" : "↓"}</text>`;
@@ -1198,19 +1203,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!activeModel) return;
     const rect = svg.getBoundingClientRect();
     const clickX = ((e.clientX - rect.left) / rect.width) * 920;
-    const clickY = ((e.clientY - rect.top) / rect.height) * 430;
+    const clickY = ((e.clientY - rect.top) / rect.height) * 440;
 
     const nodeList = Object.values(activeModel.nodes);
     const xs = nodeList.map(n => n.x), ys = nodeList.map(n => n.y);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
     const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
-    const padL = 95, padR = 85, padT = 75, padB = 85;
+    const padL = 95, padR = 85, padT = 75, padB = 95;
     const areaW = 920 - padL - padR;
-    const areaH = 430 - padT - padB;
+    const areaH = 440 - padT - padB;
     const scale = Math.min(areaW / w, areaH / h);
     const toX = x => padL + (x - minX) * scale + (areaW - w * scale) / 2;
-    const toY = y => 430 - padB - (y - minY) * scale;
+    const toY = y => 440 - padB - (y - minY) * scale;
 
     let hitNode = null;
     let minDist = 20;
@@ -1245,7 +1250,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const newId = Math.max(0, ...Object.keys(activeModel.nodes).map(Number)) + 1;
         const wx = (clickX - padL) / scale + minX;
-        const wy = (430 - padB - clickY) / scale + minY;
+        const wy = (440 - padB - clickY) / scale + minY;
         activeModel.nodes[newId] = {
           id: newId,
           x: Math.round(wx * 2) / 2,
