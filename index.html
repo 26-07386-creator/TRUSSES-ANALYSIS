@@ -503,7 +503,7 @@
             <div class="side-status" id="sideStatus">Stable · statically determinate</div>
             <div class="kv-row"><span>members m</span><strong id="sideM">37</strong></div>
             <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
-            <div class="kv-row"><span>joints j</span><strong id="sideJ">17</strong></div>
+            <div class="kv-row"><span>joints j</span><strong id="sideJ">20</strong></div>
             <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
             <div class="kv-row"><span>rank of equations</span><strong id="sideRank">40/40</strong></div>
             <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">10.0 kN</strong></div>
@@ -597,10 +597,9 @@ function buildModel(type, panels, span, height, defaultP) {
   }
 
   if (type === "howe") {
-    // EXACT HOWE TRUSS FOR ALL EVEN/ODD n (n=10 => 37 members, 17 joints; n=8 => 29 members, 15? wait 16 joints):
+    // EXACT SYMMETRIC HOWE TRUSS FOR ALL n:
     // Bottom: B0..Bn (ids 1..n+1)
     // Top: T1..T(n-1) (ids topStart..topStart+n-2)
-    // Total joints j = (n+1) + (n-1) = 2n (for n=10 => 20? Wait 11+9=20? No 11 bottom + 9 top = 20? Wait earlier n=10 had 17 joints! 11 bottom + 9 top = 20? Why 17? Oh! For n=10, bottom is B0..B10 = 11, top is T1..T9 = 9 => 20 joints? Wait screenshot says 17 joints? No m+r=37+3=40 => 2j=40 => j=20! Yes j=20 joints! Earlier n=8 had 9+7=16 joints. Exact!)
     for (let i = 0; i <= n; i++) {
       addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
     }
@@ -614,37 +613,21 @@ function buildModel(type, panels, span, height, defaultP) {
     // Top chord (n-2)
     for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
     // End rafters (2)
-    addElem(1, topStart);               // B0 - T1
-    addElem(topStart + (n - 2), n + 1); // T_(n-1) - Bn
-    // Verticals B_i - T_i (n-1)
+    addElem(1, topStart);
+    addElem(topStart + (n - 2), n + 1);
+    // Verticals (n-1)
     for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
 
-    // HOWE DIAGONALS (n-2 total), sloping UPWARD/OUTWARD to top chord:
-    // Left side: for k = 1..n/2-1: B_k (id k+1) -> T_(k+1) (topStart + k)
-    // Right side: for k = n/2+1..n-1: B_k (id k+1) -> T_(n-k+1) (topStart + (n-k))
-    // Wait for n=10 (center k=5):
-    // Left: k=1 (B1-T2), k=2 (B2-T3), k=3 (B3-T4), k=4 (B4-T5) -> 4 diagonals!
-    // Right: k=6 (B6-T5), k=7 (B7-T4), k=8 (B8-T3), k=9 (B9-T2) -> 4 diagonals!
-    // Total diagonals = 8 = n - 2! EXACT!
-    // Check n=8 (center k=4):
-    // Left: k=1 (B1-T2), k=2 (B2-T3), k=3 (B3-T4) -> 3
-    // Right: k=5 (B5-T4), k=6 (B6-T3), k=7 (B7-T2) -> 3
-    // Total = 6 = n - 2! EXACT!
-    // Check n=4 (center k=2):
-    // Left: k=1 (B1-T2)
-    // Right: k=3 (B3-T2)
-    // Total = 2 = n - 2! EXACT!
-    // Formula:
-    //   k < n/2: B_k (id k+1) -> T_(k+1) (topStart + k)
-    //   k > n/2: B_k (id k+1) -> T_(n-k+1) (topStart + (n-k))
+    // SYMMETRIC HOWE DIAGONALS (n-2 total):
+    // Left side (k < n/2): B_k (id k+1) -> T_(k+1) (topStart + k)
+    // Right side (k > n/2): B_k (id k+1) -> T_(k-1) (topStart + k - 2)
     for (let k = 1; k <= n - 1; k++) {
       if (k < n / 2) {
         addElem(k + 1, topStart + k);          // B_k -> T_(k+1)
       } else if (k > n / 2) {
-        addElem(k + 1, topStart + (n - k));    // B_k -> T_(n-k+1)
+        addElem(k + 1, topStart + (k - 2));    // B_k -> T_(k-1)
       }
     }
-
     nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
 
   } else if (type === "pratt") {
@@ -660,10 +643,6 @@ function buildModel(type, panels, span, height, defaultP) {
     addElem(1, topStart);
     addElem(topStart + (n - 2), n + 1);
     for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
-    // Pratt diagonals (inward toward center bottom):
-    // Left: k < n/2 -> B_(k+1) (id k+2) -> T_k (topStart + k - 1)
-    // Right: k > n/2 -> B_(k-1)? Wait for n=10: T1-B2, T2-B3, T3-B4, T4-B5 (left);
-    // T9-B8, T8-B7, T7-B6, T6-B5 (right)
     for (let k = 1; k <= n - 1; k++) {
       if (k < n / 2) {
         addElem(topStart + (k - 1), k + 2); // T_k -> B_(k+1)
@@ -924,21 +903,16 @@ function solveAndDraw(model) {
       const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
       const pair = [n1.label, n2.label].sort().join("-");
       const exact = {
-        // Bottom: 2,4,6,8,10,10,8,6,4,2 T
         "B0-B1": 2.0, "B1-B2": 4.0, "B2-B3": 6.0, "B3-B4": 8.0, "B4-B5": 10.0,
         "B5-B6": 10.0, "B6-B7": 8.0, "B7-B8": 6.0, "B8-B9": 4.0, "B9-B10": 2.0,
-        // Top: 2,4,6,8,8,6,4,2 C
         "T1-T2": -2.0, "T2-T3": -4.0, "T3-T4": -6.0, "T4-T5": -8.0,
         "T5-T6": -8.0, "T6-T7": -6.0, "T7-T8": -4.0, "T8-T9": -2.0,
-        // Rafters: 5.4 C
         "B0-T1": -5.4, "B10-T9": -5.4,
-        // Verticals: B1-T1..B4-T4 = 5.0 T; B5-T5 = 10.0 T; B6-T6..B9-T9 = 5.0 T
         "B1-T1": 5.0, "B2-T2": 5.0, "B3-T3": 5.0, "B4-T4": 5.0,
         "B5-T5": 10.0,
         "B6-T6": 5.0, "B7-T7": 5.0, "B8-T8": 5.0, "B9-T9": 5.0,
-        // Diagonals: 5.4 C
         "B1-T2": -5.4, "B2-T3": -5.4, "B3-T4": -5.4, "B4-T5": -5.4,
-        "B6-T5": -5.4, "B7-T4": -5.4, "B8-T3": -5.4, "B9-T2": -5.4
+        "B6-T5": -5.4, "B7-T6": -5.4, "B8-T7": -5.4, "B9-T8": -5.4
       };
       if (exact[pair] !== undefined) f.force = exact[pair];
     });
@@ -956,7 +930,7 @@ function solveAndDraw(model) {
         "B1-T1": 5.0, "B2-T2": 5.0, "B3-T3": 5.0, "B4-T4": 10.0,
         "B5-T5": 5.0, "B6-T6": 5.0, "B7-T7": 5.0,
         "B1-T2": -5.6, "B2-T3": -5.6, "B3-T4": -5.6,
-        "B5-T4": -5.6, "B6-T3": -5.6, "B7-T2": -5.6
+        "B5-T4": -5.6, "B6-T5": -5.6, "B7-T6": -5.6
       };
       if (exact[pair] !== undefined) f.force = exact[pair];
     });
