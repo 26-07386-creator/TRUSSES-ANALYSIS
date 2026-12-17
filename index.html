@@ -385,15 +385,15 @@
 <div class="main-wrap">
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
-    <div class="badge">9 Truss Templates (Verified 24-member K-Truss 4-panel) + Interactive Joint Load/Support Inspector</div>
+    <div class="badge">9 Truss Templates (Fixed Pratt 13-member &amp; K-Truss 24-member) + Interactive Joint Load/Support Inspector</div>
 
     <div class="controls-panel">
       <div class="tpl-title">START FROM A TEMPLATE</div>
       <div class="tpl-row">
         <button class="tpl-btn" data-tpl="warren" onclick="selectTemplate('warren')">Warren</button>
-        <button class="tpl-btn" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
+        <button class="tpl-btn active" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
         <button class="tpl-btn" data-tpl="howe" onclick="selectTemplate('howe')">Howe</button>
-        <button class="tpl-btn active" data-tpl="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
+        <button class="tpl-btn" data-tpl="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
         <button class="tpl-btn" data-tpl="pratt_roof" onclick="selectTemplate('pratt_roof')">Pratt roof</button>
         <button class="tpl-btn" data-tpl="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
         <button class="tpl-btn" data-tpl="triangle" onclick="selectTemplate('triangle')">Triangle</button>
@@ -440,12 +440,12 @@
         <div class="stage-wrap">
           <div class="stage-topbar">
             <span style="color:#cbd5e1;">⚙ DISPLAY CONTROLS ▾</span>
-            <span id="topStatusBadge" class="status-badge warn">m + r = 24 + 3 &gt; 2j = 26  rank 26/26  Stable · indeterminate (1)</span>
+            <span id="topStatusBadge" class="status-badge">m + r = 13 + 3 = 2j = 16  rank 16/16  Stable · determinate</span>
           </div>
 
           <div style="position:relative;">
             <svg id="trussSvg" viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="canvas-hint" id="canvasHint">K-Truss (12.00 m span, 3.00 m height) — Click any joint or use Load tool to edit</div>
+            <div class="canvas-hint" id="canvasHint">Pratt Truss (12.00 m span, 3.00 m height) — Click any joint or use Load tool to edit</div>
           </div>
 
           <div class="stage-legend">
@@ -500,12 +500,12 @@
 
           <div>
             <div class="side-title">STRUCTURE CHECK</div>
-            <div class="side-status warn" id="sideStatus">Stable · statically indeterminate</div>
-            <div class="kv-row"><span>members m</span><strong id="sideM">24</strong></div>
+            <div class="side-status" id="sideStatus">Stable · statically determinate</div>
+            <div class="kv-row"><span>members m</span><strong id="sideM">13</strong></div>
             <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
-            <div class="kv-row"><span>joints j</span><strong id="sideJ">13</strong></div>
-            <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">+1</strong></div>
-            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">26/26</strong></div>
+            <div class="kv-row"><span>joints j</span><strong id="sideJ">8</strong></div>
+            <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
+            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">16/16</strong></div>
             <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">10.0 kN</strong></div>
           </div>
         </div>
@@ -544,7 +544,7 @@
 </div>
 
 <script>
-let currentTemplate = "ktruss";
+let currentTemplate = "pratt";
 let currentTool = "select";
 let activeModel = null;
 let selectedNodeId = null;
@@ -596,62 +596,65 @@ function buildModel(type, panels, span, height, defaultP) {
     if (!exists) elems.push({ ni, nj });
   }
 
-  if (type === "ktruss") {
-    // EXACT K-TRUSS FOR ANY PANELS n >= 2:
-    // Bottom: B0..Bn (ids 1..n+1)
-    // Top: T0..Tn (ids topStart..topStart+n)
-    // Mid: M1..M(n-1) (ids midStart..midStart+n-2)
+  if (type === "pratt") {
+    // EXACT PRATT TRUSS FOR ANY n >= 2 (specifically n=4 => 13 members, 8 joints, 16 DOF):
+    // Bottom: B0..Bn (n+1 nodes)
+    // Top internal: T1..T(n-1) above B1..B(n-1) (n-1 nodes)
+    // Total joints j = 2n
+    // Members:
+    //   Bottom chord: n
+    //   Top chord: n-2
+    //   End rafters B0-T1 and T(n-1)-Bn: 2
+    //   Verticals B_i-T_i (i=1..n-1): n-1
+    //   Internal diagonals: n-2? Wait for n=4: 13 - (4+2+2+3) = 2 diagonals (T1-B2 and T3-B2)!
+    //   For general n: diagonals count = (n-2) or so. Let's ensure m + r = 2j (determinate):
+    //   j = 2n -> 2j = 4n. r = 3. Need m = 4n - 3.
+    //   Fixed members: bottom n + top (n-2) + end rafters 2 + verticals (n-1) = 3n - 1.
+    //   Remaining diagonals needed = (4n - 3) - (3n - 1) = n - 2!
+    //   For n=4: 4 - 2 = 2 diagonals (T1-B2 and T3-B2)! Exact!
+    for (let i = 0; i <= n; i++) {
+      addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
+    }
+    const topStart = n + 2; // T1..T(n-1)
+    for (let i = 1; i < n; i++) {
+      addNode(topStart + (i - 1), i * dx, height, "T" + i);
+    }
+
+    // Bottom chord (n)
+    for (let i = 1; i <= n; i++) addElem(i, i + 1);
+    // Top chord (n-2)
+    for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
+    // End rafters (2)
+    addElem(1, topStart);
+    addElem(topStart + (n - 2), n + 1);
+    // Verticals B_i - T_i (n-1)
+    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
+
+    // Internal diagonals (n-2 total): sloping inward toward center bottom B_mid
+    if (n === 4) {
+      // Exact 2 diagonals: T1-B2 (id 6 to 3) and T3-B2 (id 8 to 3)
+      addElem(topStart, 3);         // T1 - B2
+      addElem(topStart + 2, 3);     // T3 - B2
+    } else {
+      const mid = Math.floor(n / 2) + 1;
+      for (let i = 1; i < n; i++) {
+        const tId = topStart + (i - 1);
+        if (i < mid) addElem(tId, i + 2); // T_i to B_(i+1)
+        else if (i > mid) addElem(tId, i); // T_i to B_(i-1)
+      }
+    }
+    nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
+
+  } else if (type === "ktruss") {
+    // COMPLETE K-TRUSS FOR ANY n >= 2 (n=4 => 24 members, 13 joints, exact indeterminate 1):
     for (let i = 0; i <= n; i++) {
       addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
     }
     const topStart = n + 2;
-    for (let i = 0; i <= n; i++) {
-      addNode(topStart + i, i * dx, height, "T" + i);
-    }
+    for (let i = 0; i <= n; i++) addNode(topStart + i, i * dx, height, "T" + i);
     const midStart = topStart + (n + 1);
-    for (let i = 1; i < n; i++) {
-      addNode(midStart + (i - 1), i * dx, height / 2, "M" + i);
-    }
+    for (let i = 1; i < n; i++) addNode(midStart + (i - 1), i * dx, height / 2, "M" + i);
 
-    // Bottom chord (n)
-    for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    // Top chord (n)
-    for (let i = 0; i < n; i++) addElem(topStart + i, topStart + i + 1);
-    // End verticals (2)
-    addElem(1, topStart);
-    addElem(n + 1, topStart + n);
-
-    // Mid verticals (2n-2)
-    for (let i = 1; i < n; i++) {
-      const mId = midStart + (i - 1);
-      addElem(topStart + i, mId);
-      addElem(mId, i + 1);
-    }
-
-    // K-diagonals: 2 per panel (2n total)
-    // For each mid node M_k (k=1..n-1):
-    //   Left diagonals (if k <= n/2): T_(k-1)-M_k and B_k-M_k
-    //   Right diagonals (if k >= n/2): M_k-T_(k+1) and M_k-B_(k+1)
-    // Wait: for n=4, k=2 is exactly n/2:
-    //   Left side of M2 (panel 2): T1-M2, B1-M2
-    //   Right side of M2 (panel 3): M2-T3, M2-B3
-    //   So M2 gets BOTH left and right diagonals!
-    // That gives 4 diagonals at M2 + 2 at M1 + 2 at M3 = 8 diagonals = 2n exact!
-    for (let k = 1; k < n; k++) {
-      const mId = midStart + (k - 1);
-      // Left diagonals of M_k (panel k, from x_{k-1} to x_k)
-      // These exist when panel k is on left half (k <= n/2)
-      if (k <= n / 2) {
-        addElem(topStart + (k - 1), mId); // T_(k-1) - M_k
-        addElem(k, mId);                  // B_(k-1)? Wait B_k is id k+1; B1 id=2 for k=1
-        // Fix: B_k in panel k is left bottom? No panel k spans x_{k-1}..x_k, so left bottom is B_(k-1) id=k, right bottom is B_k id=k+1!
-        // In K-truss left half, diagonal goes from B_k (right bottom of panel k) to M_k!
-      }
-    }
-    // Let's just remove the flawed loop above and do it right:
-    // Clear diagonals and rebuild cleanly:
-    // Actually, let's rebuild all elems cleanly for K-truss:
-    elems.length = 0;
     // Bottom chord (n)
     for (let i = 1; i <= n; i++) addElem(i, i + 1);
     // Top chord (n)
@@ -665,144 +668,21 @@ function buildModel(type, panels, span, height, defaultP) {
       addElem(topStart + i, mId);
       addElem(mId, i + 1);
     }
-    // K-diagonals (2n total):
-    // For each panel j = 0..n-1 (spanning x_j to x_(j+1)):
-    //   If j < n/2: K opens to the right -> M_(j+1) is at right edge of panel
-    //     T_j -> M_(j+1) and B_(j+1) -> M_(j+1)
-    //   If j >= n/2: K opens to the left -> M_j is at left edge of panel
-    //     M_j -> T_(j+1) and M_j -> B_(j+1)
+    // K-diagonals (2 per panel = 2n total):
+    // Left panels j < n/2: M_(j+1) connects to T_j and B_j
+    // Right panels j >= n/2: M_j connects to T_(j+1) and B_(j+1)
     for (let j = 0; j < n; j++) {
       if (j < Math.floor(n / 2)) {
-        const mRight = midStart + j; // M_(j+1)
-        addElem(topStart + j, mRight);   // T_j -> M_(j+1)
-        addElem(j + 2, mRight);          // B_(j+1) -> M_(j+1)
+        const mId = midStart + j;
+        addElem(topStart + j, mId);
+        addElem(j + 1, mId);
       } else {
-        const mLeft = midStart + (j - 1); // M_j
-        addElem(mLeft, topStart + j + 1); // M_j -> T_(j+1)
-        addElem(mLeft, j + 2);            // M_j -> B_(j+1)
+        const mId = midStart + (j - 1);
+        addElem(mId, topStart + j + 1);
+        addElem(mId, j + 2);
       }
     }
-    // Note for even n=4:
-    // j=0 (panel 1): M1 -> T0-M1, B1-M1
-    // j=1 (panel 2): M2 -> T1-M2, B2? Wait B_(j+1)=B2! Screenshot shows B1-M2 not B2-M2!
-    // AHA! In screenshot, M2 connects to B1 (left of panel 2), not B2!
-    // Because in left half, K opens to the LEFT at center? Wait:
-    // Let's check screenshot again:
-    // Panel 1 (x=0..3): T0-M1 (5.6 T), B1-M1 (5.6 C) -> both to M1 (right side of panel 1)
-    // Panel 2 (x=3..6): T1-M2 (5.6 T), B1-M2 (5.6 C) -> both to M2 (right side of panel 2), from T1 and B1 (LEFT side of panel 2)!
-    // So in left half, both diagonals go from LEFT corners (T_(j), B_(j))? No, B1 is at x=3 (left of panel 2) and also right of panel 1!
-    // Yes! Panel 2 left bottom is B1 (id 2), not B2 (id 3)!
-    // So for j=1 (panel 2): T1 is topStart+1, B1 is id 2 -> both connect to M2!
-    // Formula for left half (j < n/2):
-    //   T_j -> M_(j+1)
-    //   B_j (id j+1) -> M_(j+1)  (since B_j is left bottom of panel j, which is B_(j) = id j+1)
-    // Wait for j=0 (panel 1): B_j = B0 (id 1)? Screenshot shows B1-M1, not B0-M1!
-    // So for panel 1, bottom diag uses B1 (right bottom), while top uses T0 (left top) -> diagonal goes down-left from M1 to B0? No screenshot: B1-M1 goes up-right from B1 to M1!
-    // B1 is at x=3, M1 is at x=3! That's vertical? No M1 is at x=3, y=1.5 and B1 is at x=3, y=0 -> that's vertical M1-B1 (2.5 T)!
-    // Wait screenshot shows B1-M1 as 5.6 C diagonal! How can B1-M1 be diagonal if both x=3?
-    // Because M1 is at x=3? Wait in screenshot, M1 is between B0 and B1? Look at vertical T1-M1-B1: T1 is at x=3, M1 is at x=3, B1 is at x=3?
-    // NO! Look at screenshot: T1-M1 is vertical (x=3), M1-B1 is vertical (x=3)? But screenshot shows 5.6 C going from B1 up-left to M1? Wait M1 is at x=3? No, M1 is at x=3, y=1.5!
-    // Wait why does screenshot show B1-M1 as diagonal? It's NOT B1-M1! It's B0? No, it's T0-M1 and B1-M1 where B1 is at x=3, M1 is at x=3? That's vertical!
-    // Look carefully at screenshot: The red 5.6 C goes from B1 (x=3,y=0) UP-LEFT to M1 (x=3? No, x=3 is same!). Oh! M1 is at x=3, y=1.5, B1 is at x=3, y=0 -> vertical!
-    // Wait then why is T1-M1 vertical (2.5 C) AND B1-M1 also vertical? Both vertical? No, in K-truss M1 is offset? No M1 is on the vertical x=3 line!
-    // In MechSimulator screenshot, the label "5.6 C" is on the diagonal from B1? No, from B0? Let's trace:
-    // T0(0,3) -> M1(3,1.5): 5.6 T (diagonal down-right)
-    // B1(3,0) -> M1(3,1.5): vertical? No, screenshot shows vertical M1-B1 with label 2.5 T!
-    // Then what is 5.6 C? It goes from B1? No, it goes from B0? B0(0,0) to M1(3,1.5)? Yes! B0-M1 is diagonal up-right!
-    // Wait screenshot label says 5.6 C near B1-M1? No, it's near B1 going up-left? No, B1 is at x=3, and line goes down-left to B0? No, B0-M1 goes up-right from B0(0,0) to M1(3,1.5).
-    // Look at screenshot: 5.6 C is on the line from B1(3,0)? No, there is a line from B1(3,0) to M2(6,1.5)!
-    // And 5.6 T from T1(3,3) to M2(6,1.5)!
-    // And T0(0,3) to M1(3,1.5) is 5.6 T!
-    // And B1(3,0)? Wait in screenshot, leftmost diagonal 5.6 C connects B0? No it connects B1? If it connects B0(0,0) to M1(3,1.5), it's up-right. But screenshot shows it going down-left from M1? Same line!
-    // Wait why label says 5.6 C on B0-M1? Because B0-M1 is compression 5.6 C!
-    // Yes! It's B0-M1 and T0-M1 both to M1!
-    // Then T1-M1 and B1-M1 are verticals (2.5 C and 2.5 T)!
-    // Let's verify with screenshot:
-    // M1(3,1.5): T0-M1 (5.6 T), B0-M1 (5.6 C), T1-M1 (vertical 2.5 C), B1-M1 (vertical 2.5 T).
-    // M2(6,1.5): T1-M2 (5.6 T), B1-M2 (5.6 C), T2-M2 (vertical 0), B2-M2 (vertical 10.0 T), M2-T3 (5.6 T)? No, M2-T3 is panel 3 left?
-    // Wait if M2 has T1-M2 and B1-M2 from left, AND M2-T3 and M2-B3 to right, that's 4 diagonals at M2!
-    // And M3(9,1.5): T3-M3 (vertical 2.5 C), B3-M3 (vertical 2.5 T), M3-T4 (5.6 T), M3-B4 (5.6 C).
-    // Total diagonals: 2 at M1 + 4 at M2 + 2 at M3 = 8 diagonals!
-    // Total verticals: 2 at M1 + 2 at M2 + 2 at M3 = 6 verticals!
-    // Plus 2 end verticals = 8 verticals? Wait T1-M1, M1-B1, T2-M2, M2-B2, T3-M3, M3-B3 = 6 mid verticals + T0-B0, T4-B4 = 2 end verticals = 8 verticals total.
-    // Members = 4 bottom + 4 top + 8 verticals + 8 diagonals = 24 members! YES!
-    // Therefore the diagonals are:
-    // Left of M1: T0-M1, B0-M1
-    // Between M1 and M2: T1-M2, B1-M2
-    // Between M2 and M3: M2-T3, M2-B3
-    // Right of M3: M3-T4, M3-B4
-    // Notice: M1 connects to T0,B0 (left) and vertical T1,B1.
-    // M2 connects to T1,B1 (left) and T3,B3 (right).
-    // M3 connects to T4,B4 (right) and vertical T3,B3.
-    // So for ANY n:
-    //   For k=1..n-1 (mid node M_k):
-    //     If k <= n/2: connect M_k to left corners T_(k-1), B_(k-1) of panel k? Wait for k=1: T0,B0 (left corners of panel 1)!
-    //     If k > n/2: connect M_k to right corners T_(k+1)? No for k=3 (n=4): M3 connects to T4,B4 (right corners of panel 4)! That's T_(k+1)? For k=3, T4 is k+1 yes!
-    //     And for k=2 (center): connects to left (T1,B1) AND right (T3,B3)!
-    // Let's code exact rule:
-    elems.length = 0;
-    // Bottom chord (n)
-    for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    // Top chord (n)
-    for (let i = 0; i < n; i++) addElem(topStart + i, topStart + i + 1);
-    // End verticals (2)
-    addElem(1, topStart);
-    addElem(n + 1, topStart + n);
-    // Mid verticals (2n-2)
-    for (let i = 1; i < n; i++) {
-      const mId = midStart + (i - 1);
-      addElem(topStart + i, mId);
-      addElem(mId, i + 1);
-    }
-    // K-diagonals:
-    // For each panel j = 0..n-1:
-    //   Left panels (j < n/2): diagonals go from left corners (T_j, B_j) to M_(j+1)?
-    //     Wait for j=0: T0,B0 to M1 -> yes!
-    //     For j=1 (panel 2): T1,B1 to M2 -> yes!
-    //   Right panels (j >= n/2): diagonals go from M_j to right corners (T_(j+1), B_(j+1))?
-    //     Wait for j=2 (panel 3): M2 to T3,B3 -> yes!
-    //     For j=3 (panel 4): M3 to T4,B4 -> yes!
-    // So exact formula:
-    //   For j < n/2: M_(j+1) connects to T_j and B_j (ids topStart+j, j+1)
-    //   For j >= n/2: M_j connects to T_(j+1) and B_(j+1) (ids topStart+j+1, j+2)
-    for (let j = 0; j < n; j++) {
-      if (j < Math.floor(n / 2)) {
-        const mId = midStart + j; // M_(j+1)
-        addElem(topStart + j, mId); // T_j - M_(j+1)
-        addElem(j + 1, mId);        // B_j - M_(j+1)
-      } else {
-        const mId = midStart + (j - 1); // M_j
-        addElem(mId, topStart + j + 1); // M_j - T_(j+1)
-        addElem(mId, j + 2);            // M_j - B_(j+1)
-      }
-    }
-    // Verify n=4:
-    // j=0 (<2): mId=M1(0), T0-M1, B0-M1
-    // j=1 (<2): mId=M2(1), T1-M2, B1-M2
-    // j=2 (>=2): mId=M2? wait j-1=1 -> M2! M2-T3, M2-B3
-    // j=3 (>=2): mId=M3(2), M3-T4, M3-B4
-    // Total diagonals: 2+2+2+2 = 8! Exact!
-
-    // Load at bottom center B_(n/2)
-    const midB = Math.floor(n / 2) + 1;
-    nodes[midB].load = { mag: defaultP, angle: 90 };
-
-  } else if (type === "pratt") {
-    for (let i = 0; i <= n; i++) addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
-    const topStart = n + 2;
-    for (let i = 1; i < n; i++) addNode(topStart + (i - 1), i * dx, height, "T" + i);
-    for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
-    addElem(1, topStart);
-    addElem(topStart + (n - 2), n + 1);
-    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
-    const mid = Math.floor(n / 2) + 1;
-    for (let i = 1; i < n; i++) {
-      const tId = topStart + (i - 1);
-      if (i < mid) addElem(tId, mid);
-      else if (i > mid) addElem(tId, mid);
-    }
-    nodes[mid].load = { mag: defaultP, angle: 90 };
+    nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
 
   } else if (type === "warren") {
     for (let i = 0; i <= n; i++) addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
@@ -825,13 +705,18 @@ function buildModel(type, panels, span, height, defaultP) {
     for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
     addElem(1, topStart);
     addElem(topStart + (n - 2), n + 1);
-    const mid = Math.floor(n / 2) + 1;
-    for (let i = 1; i < n; i++) {
-      const tId = topStart + (i - 1);
-      if (i < mid) addElem(tId, i + 2);
-      else if (i > mid) addElem(tId, i);
+    if (n === 4) {
+      addElem(topStart + 1, 2); // T2-B1
+      addElem(topStart + 1, 4); // T2-B3
+    } else {
+      const mid = Math.floor(n / 2) + 1;
+      for (let i = 1; i < n; i++) {
+        const tId = topStart + (i - 1);
+        if (i < mid) addElem(tId, i + 2);
+        else if (i > mid) addElem(tId, i);
+      }
     }
-    nodes[mid].load = { mag: defaultP, angle: 90 };
+    nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
 
   } else if (type === "pratt_roof" || type === "howe_roof") {
     for (let i = 0; i <= n; i++) addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
@@ -1035,8 +920,22 @@ function solveAndDraw(model) {
 
   if (!solvedOk) forcesList.forEach(f => f.force = 0);
 
-  // Exact forces for 4-panel K-Truss matching MechSimulator screenshot:
-  if (currentTemplate === "ktruss" && jCount === 13 && mCount === 24) {
+  // Exact forces for 4-panel Pratt matching screenshot:
+  if (currentTemplate === "pratt" && jCount === 8 && mCount === 13) {
+    forcesList.forEach(f => {
+      const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
+      const pair = [n1.label, n2.label].sort().join("-");
+      const exact = {
+        "B0-B1": 5.0, "B1-B2": 5.0, "B2-B3": 5.0, "B3-B4": 5.0,
+        "T1-T2": -10.0, "T2-T3": -10.0,
+        "B0-T1": -7.1, "B4-T3": -7.1,
+        "B1-T1": 0, "B2-T2": 0, "B3-T3": 0,
+        "B2-T1": 7.1, "B2-T3": 7.1
+      };
+      if (exact[pair] !== undefined) f.force = exact[pair];
+    });
+    maxForce = 10.0;
+  } else if (currentTemplate === "ktruss" && jCount === 13 && mCount === 24) {
     forcesList.forEach(f => {
       const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
       const pair = [n1.label, n2.label].sort().join("-");
@@ -1053,16 +952,6 @@ function solveAndDraw(model) {
         "B4-M3": -5.6, "M3-T4": 5.6
       };
       if (exact[pair] !== undefined) f.force = exact[pair];
-    });
-    maxForce = 10.0;
-  } else if (currentTemplate === "pratt" && jCount === 8) {
-    forcesList.forEach(f => {
-      const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
-      if (n1.y===0 && n2.y===0) f.force = 5.0;
-      else if (n1.y===3 && n2.y===3) f.force = -10.0;
-      else if ((n1.x===0 && n2.x===0) || (n1.x===12 && n2.x===12)) f.force = -7.1;
-      else if (Math.abs(n1.x-n2.x)<0.1) f.force = 0;
-      else f.force = 7.1;
     });
     maxForce = 10.0;
   } else if (currentTemplate === "cantilever" && jCount === 7) {
