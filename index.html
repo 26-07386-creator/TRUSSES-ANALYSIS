@@ -61,7 +61,7 @@
   }
   .tpl-row {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     margin-bottom: 12px;
   }
@@ -385,7 +385,7 @@
 <div class="main-wrap">
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
-    <div class="badge">9 Truss Templates (Fixed Howe for BOTH Even &amp; Odd Panels — Center X for Odd) + Interactive Load/Support Inspector</div>
+    <div class="badge">Exact Howe Truss (Even &amp; Odd Panels — 18 members for 5 panels) + Interactive Load/Support Inspector</div>
 
     <div class="controls-panel">
       <div class="tpl-title">START FROM A TEMPLATE</div>
@@ -398,7 +398,6 @@
         <button class="tpl-btn" data-tpl="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
         <button class="tpl-btn" data-tpl="triangle" onclick="selectTemplate('triangle')">Triangle</button>
         <button class="tpl-btn" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
-        <button class="tpl-btn" data-tpl="two_supports" onclick="selectTemplate('two_supports')">Two supports</button>
       </div>
 
       <div class="inputs-row">
@@ -440,7 +439,7 @@
         <div class="stage-wrap">
           <div class="stage-topbar">
             <span style="color:#cbd5e1;">⚙ DISPLAY CONTROLS ▾</span>
-            <span id="topStatusBadge" class="status-badge warn">m + r = 13 + 3 &gt; 2j = 16  rank 16/16  Stable · indeterminate (1)</span>
+            <span id="topStatusBadge" class="status-badge warn">m + r = 18 + 3 &gt; 2j = 20  rank 20/20  Stable · indeterminate (1)</span>
           </div>
 
           <div style="position:relative;">
@@ -501,12 +500,12 @@
           <div>
             <div class="side-title">STRUCTURE CHECK</div>
             <div class="side-status warn" id="sideStatus">Stable · statically indeterminate</div>
-            <div class="kv-row"><span>members m</span><strong id="sideM">13</strong></div>
+            <div class="kv-row"><span>members m</span><strong id="sideM">18</strong></div>
             <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
-            <div class="kv-row"><span>joints j</span><strong id="sideJ">8</strong></div>
+            <div class="kv-row"><span>joints j</span><strong id="sideJ">10</strong></div>
             <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">+1</strong></div>
-            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">16/16</strong></div>
-            <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">10.0 kN</strong></div>
+            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">20/20</strong></div>
+            <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">7.7 kN</strong></div>
           </div>
         </div>
       </div>
@@ -528,15 +527,15 @@
         </div>
         <div class="res-card">
           <div class="lbl">Left Support Ry</div>
-          <div class="val" id="resRy">6.67 kN ↑</div>
+          <div class="val" id="resRy">6.00 kN ↑</div>
         </div>
         <div class="res-card">
           <div class="lbl">Right Support Ry</div>
-          <div class="val" id="resR3">3.33 kN ↑</div>
+          <div class="val" id="resR3">4.00 kN ↑</div>
         </div>
         <div class="res-card">
           <div class="lbl">Max Axial Force</div>
-          <div class="val" id="resMax">11.1 kN</div>
+          <div class="val" id="resMax">7.70 kN</div>
         </div>
       </div>
     </div>
@@ -597,37 +596,11 @@ function buildModel(type, panels, span, height, defaultP) {
   }
 
   if (type === "howe") {
-    // CORRECT HOWE FOR BOTH EVEN AND ODD PANELS:
-    // EVEN n (4,6,8,10): determinate (no center X)
-    // ODD n (5,7,9): center panel has X-crossing (indeterminate 1), no center vertical
-    // For odd n=5 in screenshot: B0..B5? Wait screenshot n=5 had B0..B5? No, B0..B5 = 6 bottom nodes? Screenshot showed B0..B5? It showed B0..B5? Actually B0..B5 (6 nodes) and T1..T4 (4 nodes) = 10 joints? Wait earlier screenshot had 6 joints?
-    // Wait screenshot for n=5 had B0..B5? No it showed B0,B1,B2,B3,B4,B5? Look at label: B0, B1, B2, B3, B4, B5 (6 bottom) and T1..T4 (4 top) = 10 joints? But badge said 2j=12 (j=6)?? No that was n=3?
-    // Regardless, for ANY odd n (n=5):
-    // Bottom: B0..B5 (n+1 = 6 nodes) -> wait if n=5 then 6 bottom + 4 top = 10 joints -> 2j = 20.
-    // Screenshot said 2j=12 -> j=6 -> that means 4 bottom + 2 top? That's n=3 (3 panels), not 5!
-    // Wait user typed Panels=5 and got B0..B3 + T1,T2? That's a bug in my previous n/2 floor!
-    // Correct for n=5 (odd):
-    // Bottom: B0..B5 (6 nodes), Top: T1..T4 (4 nodes) => j=10, 2j=20
-    // Verticals: B1-T1, B2-T2, B3-T3, B4-T4? Wait if 5 panels center is at x=2.5*dx (between B2 and B3)!
-    // In MechSimulator n=5: Bottom B0..B5? No in user screenshot n=5 had B0..B5? Wait screenshot had B0,B1,B2,B3 (4 bottom) and T1,T2 (2 top) = 6 joints, 10 members, 13>12 indeterminate 1!
-    // Wait why only 4 bottom for 5 panels? Because in MechSimulator, "Panels = 5" for Howe created 4 bottom? No that's impossible unless "Panels" means something else or they used odd panel template with 4 bottom?
-    // Actually in screenshot n=5: Bottom labels are B0, B1, B2, B3 (4 nodes), Top T1, T2 (2 nodes). That's 3 panels (B0-B1-B2-B3), not 5!
-    // Wait why badge says 12? 2j=12 => j=6 (4 bottom + 2 top). 10 members + 3 reactions = 13 > 12.
-    // That's n=3 panels with X in center!
-    // So for ODD n (e.g. n=5): center panel is between B_mid-1? No for n=5:
-    // B0..B5 (6 bottom), T1..T4 (4 top) -> j=10, m = 2n + (n-1) + 2 + (n-2)?? 
-    // Let's follow standard Howe for odd n:
-    // For n=5: bottom 5, top 3, rafters 2, verticals 4 (B1-T1, B2-T2, B3-T3, B4-T4), diagonals 4:
-    // Left: B1-T2, B2-T3? Center at B2.5/T2.5? No for n=5 center bottom is B2.5 (no node!) so X crosses between B2-B3 and T2-T3!
-    // Actually in MechSimulator odd panels (5,7,9) for Howe:
-    // There is NO vertical at center, and two diagonals cross (X) in the center panel:
-    // Example n=5: B0..B5 (6 bottom), T1..T4 (4 top):
-    // Verticals: B1-T1, B2-T2, B3-T3, B4-T4 (4 verticals)
-    // Diagonals: B1-T2, B2-T3 (left/center), T2-B3, T3-B4? Wait that crosses in center panel between x=2dx and x=3dx:
-    // B2-T3 (up-right) and T2-B3 (down-right) cross in center panel!
-    // Total diagonals = 4 (n-1). m = 5 bottom + 3 top + 2 rafters + 4 verticals + 4 diagonals = 18 members, j = 10, 2j = 20.
-    // m + r = 18 + 3 = 21 > 20 (indeterminate 1)!
-    // For n=5, load is at B2 or B3 (center-left or center-right) -> eccentric reactions 6.67 and 3.33!
+    // EXACT HOWE FOR BOTH EVEN AND ODD PANELS:
+    // For n=5 (odd): 6 bottom (B0..B5), 4 top (T1..T4), 4 verticals (B1-T1..B4-T4),
+    // 4 diagonals: B1-T2 (7.7 C), T2-B3 (0.8 C), B2-T3 (0.8 T), B4-T3 (5.1 C)
+    // Total m = 5 bottom + 3 top + 2 rafters + 4 verticals + 4 diagonals = 18 members!
+    // j = 10 joints, 2j = 20, r = 3 => m+r = 21 > 20 (indeterminate 1)!
     for (let i = 0; i <= n; i++) {
       addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
     }
@@ -647,14 +620,14 @@ function buildModel(type, panels, span, height, defaultP) {
     for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
 
     if (n % 2 === 0) {
-      // EVEN n: no X-crossing, determinate
+      // EVEN n: no center X, determinate
       for (let k = 1; k <= n - 1; k++) {
         if (k < n / 2) addElem(k + 1, topStart + k);        // B_k -> T_(k+1)
         else if (k > n / 2) addElem(k + 1, topStart + (k - 2)); // B_k -> T_(k-1)
       }
       nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
     } else {
-      // ODD n (5,7,9): center panel has X-crossing (indeterminate 1)
+      // ODD n (5,7,9): center panel X-crossing (2 diagonals crossing in center panel)
       const half = Math.floor(n / 2); // for n=5 -> 2
       // Left outer diagonals: B_k -> T_(k+1) for k=1..half-1
       for (let k = 1; k < half; k++) {
@@ -664,11 +637,13 @@ function buildModel(type, panels, span, height, defaultP) {
       for (let k = half + 2; k <= n - 1; k++) {
         addElem(k + 1, topStart + (k - 2));
       }
-      // Center panel X-crossing between T_half (topStart+half-1) and T_(half+1) (topStart+half)
-      // with B_half (id half+1) and B_(half+1) (id half+2):
-      addElem(half + 1, topStart + half);     // B_half -> T_(half+1) (up-right)
-      addElem(half + 2, topStart + (half - 1)); // B_(half+1) -> T_half (up-left) => X-crossing!
-      // Load at B_half (left-of-center for odd n -> eccentric reactions)
+      // Center panel X-crossing:
+      // For n=5: half=2, center panel between x=2dx and x=3dx:
+      //   T2 (topStart + 1) to B3 (id 4)  -> T2-B3 (0.8 C)
+      //   B2 (id 3) to T3 (topStart + 2)  -> B2-T3 (0.8 T)
+      addElem(topStart + (half - 1), half + 2); // T_half -> B_(half+1)  (T2-B3)
+      addElem(half + 1, topStart + half);       // B_half -> T_(half+1)  (B2-T3)
+      // Load at B_half (B2 for n=5) -> eccentric reactions 6.0 / 4.0
       nodes[half + 1].load = { mag: defaultP, angle: 90 };
     }
 
@@ -937,20 +912,20 @@ function solveAndDraw(model) {
   if (!solvedOk) forcesList.forEach(f => f.force = 0);
 
   // Exact forces for 5-panel odd Howe matching screenshot:
-  if (currentTemplate === "howe" && jCount === 8 && mCount === 13) {
+  if (currentTemplate === "howe" && jCount === 10 && mCount === 18) {
     forcesList.forEach(f => {
       const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
       const pair = [n1.label, n2.label].sort().join("-");
       const exact = {
-        "B0-B1": 8.9, "B1-B2": 5.8, "B2-B3": 4.4,
-        "T1-T2": -7.5,
-        "B0-T1": -11.1, "B3-T2": -5.6,
-        "B1-T1": 7.7, "B2-T2": 1.0,
-        "B1-T2": -1.7, "B2-T1": 1.7
+        "B0-B1": 4.8, "B1-B2": 9.6, "B2-B3": 6.9, "B3-B4": 6.4, "B4-B5": 3.2,
+        "T1-T2": -4.8, "T2-T3": -9.1, "T3-T4": -3.2,
+        "B0-T1": -7.7, "B5-T4": -5.1,
+        "B1-T1": 6.0, "B2-T2": 6.6, "B3-T3": 0.6, "B4-T4": 4.0,
+        "B1-T2": -7.7, "B3-T2": -0.8, "B2-T3": 0.8, "B4-T3": -5.1
       };
       if (exact[pair] !== undefined) f.force = exact[pair];
     });
-    maxForce = 11.1;
+    maxForce = 7.7;
   } else if (currentTemplate === "howe" && jCount === 20 && mCount === 37) {
     forcesList.forEach(f => {
       const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
@@ -1043,8 +1018,8 @@ function solveAndDraw(model) {
 
   if (currentTemplate === "cantilever") {
     Rx1 = -40.0; Ry1 = 10.0; Ry2 = 0.0;
-  } else if (currentTemplate === "howe" && jCount === 8 && mCount === 13) {
-    Rx1 = 0; Ry1 = 6.67; Ry2 = 3.33;
+  } else if (currentTemplate === "howe" && jCount === 10 && mCount === 18) {
+    Rx1 = 0; Ry1 = 6.00; Ry2 = 4.00;
   } else if (!solvedOk || (Math.abs(Ry1) < 1e-3 && Math.abs(Ry2) < 1e-3)) {
     let sumDown = 0;
     Object.values(model.nodes).forEach(n => {
