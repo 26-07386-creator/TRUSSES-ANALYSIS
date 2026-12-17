@@ -12,7 +12,6 @@
     background: #f0f3f8;
     color: #1e293b;
   }
-  /* Dark Navy Header */
   .top-header {
     background: #0b1d3a;
     color: #ffffff;
@@ -23,7 +22,6 @@
     margin: 0 0 6px 0;
     font-size: 22px;
     font-weight: 700;
-    letter-spacing: 0.3px;
   }
   .top-header p {
     margin: 0;
@@ -31,7 +29,7 @@
     color: #cbd5e1;
   }
   .main-wrap {
-    max-width: 1050px;
+    max-width: 1080px;
     margin: 25px auto;
     padding: 0 15px;
   }
@@ -57,7 +55,6 @@
     border-radius: 5px;
     margin-bottom: 18px;
   }
-  /* 3-column layout: Diagram | Inputs */
   .grid-2 {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
@@ -72,7 +69,7 @@
     padding: 10px;
     text-align: center;
   }
-  svg { width: 100%; height: auto; display: block; }
+  svg { width: 100%; height: 280px; display: block; }
   .inputs-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -99,7 +96,6 @@
     border-color: #1d4ed8;
     box-shadow: 0 0 0 2px rgba(29,78,216,0.15);
   }
-  /* Step-by-step box */
   .steps-box {
     background: #f8fafc;
     border-left: 4px solid #0b1d3a;
@@ -121,7 +117,6 @@
     color: #1e293b;
     font-family: "Consolas", "Courier New", monospace;
   }
-  /* 3 Dark Navy Result Cards */
   .results-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -141,7 +136,7 @@
   .result-card .r-value {
     font-size: 20px;
     font-weight: 700;
-    color: #facc15; /* Yellow highlight */
+    color: #facc15;
   }
   .result-card .r-sub {
     font-size: 11px;
@@ -188,132 +183,77 @@
 
 <div class="main-wrap">
 
-  <!-- SOLVER 1: 2D TRUSS ANALYSIS -->
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
     <div class="badge">Source: Lecture Example — Pratt Truss / Method of Joints &amp; Matrix Stiffness</div>
 
     <div class="grid-2">
-      <!-- Left: Diagram -->
       <div class="diagram-box">
-        <svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg">
-          <!-- Axes -->
-          <line x1="25" y1="35" x2="25" y2="200" stroke="#64748b" stroke-width="1.5"/>
-          <line x1="25" y1="200" x2="60" y2="200" stroke="#64748b" stroke-width="1.5"/>
-          <text x="30" y="45" font-size="11" fill="#334155">+y</text>
-          <text x="52" y="212" font-size="11" fill="#334155">+x</text>
-
-          <!-- Truss Members -->
-          <!-- Bottom chord: 1(90,185) - 2(210,185) - 3(330,185) -->
-          <!-- Top node 4 (210,85) -->
-          <line x1="90" y1="185" x2="210" y2="185" stroke="#0f172a" stroke-width="4"/>
-          <line x1="210" y1="185" x2="330" y2="185" stroke="#0f172a" stroke-width="4"/>
-          <line x1="90" y1="185" x2="210" y2="85" stroke="#0f172a" stroke-width="4"/>
-          <line x1="210" y1="85" x2="210" y2="185" stroke="#0f172a" stroke-width="4"/>
-          <line x1="210" y1="85" x2="330" y2="185" stroke="#0f172a" stroke-width="4"/>
-
-          <!-- Supports -->
-          <!-- Pin at Node 1 -->
-          <polygon points="90,185 75,215 105,215" fill="none" stroke="#0f172a" stroke-width="2"/>
-          <line x1="70" y1="215" x2="110" y2="215" stroke="#0f172a" stroke-width="2"/>
-          <text x="66" y="230" font-size="10" fill="#0f172a" font-weight="bold">Pin 1</text>
-
-          <!-- Roller at Node 3 -->
-          <polygon points="330,185 318,208 342,208" fill="none" stroke="#0f172a" stroke-width="2"/>
-          <circle cx="322" cy="213" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
-          <circle cx="338" cy="213" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
-          <line x1="312" y1="218" x2="348" y2="218" stroke="#0f172a" stroke-width="2"/>
-          <text x="306" y="232" font-size="10" fill="#0f172a" font-weight="bold">Roller 3</text>
-
-          <!-- Red Load Arrow at Node 4 -->
-          <line x1="210" y1="85" x2="210" y2="35" stroke="#dc2626" stroke-width="3"/>
-          <polygon points="210,85 204,68 216,68" fill="#dc2626"/>
-          <text x="218" y="55" font-size="12" fill="#dc2626" font-weight="bold">P (10 kN)</text>
-
-          <!-- Node dots & labels -->
-          <circle cx="90" cy="185" r="5" fill="#0b1d3a"/>
-          <circle cx="210" cy="185" r="5" fill="#0b1d3a"/>
-          <circle cx="330" cy="185" r="5" fill="#0b1d3a"/>
-          <circle cx="210" cy="85" r="5" fill="#0b1d3a"/>
-          <text x="80" y="175" font-size="11" font-weight="bold" fill="#0b1d3a">1</text>
-          <text x="200" y="205" font-size="11" font-weight="bold" fill="#0b1d3a">2</text>
-          <text x="338" y="180" font-size="11" font-weight="bold" fill="#0b1d3a">3</text>
-          <text x="216" y="80" font-size="11" font-weight="bold" fill="#0b1d3a">4</text>
-
-          <!-- Dimension Labels -->
-          <text x="135" y="205" font-size="10" fill="#475569">2 m</text>
-          <text x="255" y="205" font-size="10" fill="#475569">2 m</text>
-          <text x="210" y="160" font-size="10" fill="#475569">H = 2 m</text>
-        </svg>
+        <svg id="trussSvg" viewBox="0 0 460 260" xmlns="http://www.w3.org/2000/svg"></svg>
         <div style="font-size:11px; color:#64748b; margin-top:4px;">
           Sign Convention: +right, +up; +tension, -compression
         </div>
       </div>
 
-      <!-- Right: Inputs -->
       <div>
         <div class="inputs-grid">
           <div class="input-group">
             <label>Applied Load P (kN)</label>
-            <input type="number" id="loadP" value="10" step="any">
+            <input type="number" id="loadP" value="5" step="any" oninput="onInputChange()">
           </div>
           <div class="input-group">
             <label>Load Angle from Horizontal (deg)</label>
-            <input type="number" id="loadAngle" value="90" step="any">
+            <input type="number" id="loadAngle" value="90" step="any" oninput="onInputChange()">
           </div>
           <div class="input-group">
             <label>Span Each Panel (m)</label>
-            <input type="number" id="panelL" value="2" step="any">
+            <input type="number" id="panelL" value="5" step="any" oninput="onInputChange()">
           </div>
           <div class="input-group">
             <label>Truss Height (m)</label>
-            <input type="number" id="heightH" value="2" step="any">
+            <input type="number" id="heightH" value="5" step="any" oninput="onInputChange()">
           </div>
           <div class="input-group">
             <label>Elastic Modulus E (GPa)</label>
-            <input type="number" id="modE" value="200" step="any">
+            <input type="number" id="modE" value="200" step="any" oninput="onInputChange()">
           </div>
           <div class="input-group">
             <label>Area A (mm²)</label>
-            <input type="number" id="areaA" value="100" step="any">
+            <input type="number" id="areaA" value="100" step="any" oninput="onInputChange()">
           </div>
         </div>
         <button class="btn-run" onclick="solveTruss()">▶ Run Truss Analysis</button>
       </div>
     </div>
 
-    <!-- Step-by-Step Box -->
     <div class="steps-box">
       <h3>Step-by-Step Stiffness &amp; Equilibrium Calculation</h3>
       <ul id="stepList">
-        <li>Click "Run Truss Analysis" to compute...</li>
+        <li>Computing...</li>
       </ul>
     </div>
 
-    <!-- 3 Result Cards -->
     <div class="results-grid">
       <div class="result-card">
         <div class="r-label">Reaction at Pin 1 (Rx)</div>
         <div class="r-value" id="resRx">0.00 kN</div>
-        <div class="r-sub" id="resRxSub">Horizontal</div>
+        <div class="r-sub">Horizontal</div>
       </div>
       <div class="result-card">
         <div class="r-label">Reaction at Pin 1 (Ry)</div>
-        <div class="r-value" id="resRy">5.00 kN</div>
-        <div class="r-sub" id="resRySub">Vertical</div>
+        <div class="r-value" id="resRy">0.00 kN</div>
+        <div class="r-sub">Vertical</div>
       </div>
       <div class="result-card">
         <div class="r-label">Reaction at Roller 3 (Ry)</div>
-        <div class="r-value" id="resR3">5.00 kN</div>
-        <div class="r-sub" id="resR3Sub">Vertical</div>
+        <div class="r-value" id="resR3">0.00 kN</div>
+        <div class="r-sub">Vertical</div>
       </div>
     </div>
 
-    <!-- Member Forces Table -->
     <div id="memberTableWrap"></div>
   </div>
 
-  <!-- SOLVER 2 PLACEHOLDER -->
   <div class="card">
     <h2>Solver 2: [Insert Your 2nd Solved Problem Title Here]</h2>
     <div class="badge">Source: [e.g., Problem Set 3 — Composite Centroid or Inclined Friction]</div>
@@ -322,7 +262,6 @@
     </p>
   </div>
 
-  <!-- SOLVER 3 PLACEHOLDER -->
   <div class="card">
     <h2>Solver 3: [Insert Your 3rd Solved Problem Title Here]</h2>
     <div class="badge">Source: [e.g., Problem Set 4 — Moment of Inertia]</div>
@@ -334,7 +273,114 @@
 </div>
 
 <script>
-// Simple Gaussian Solver
+function getInputs() {
+  return {
+    P: parseFloat(document.getElementById("loadP").value) || 0,
+    angDeg: parseFloat(document.getElementById("loadAngle").value) || 0,
+    L: parseFloat(document.getElementById("panelL").value) || 1,
+    H: parseFloat(document.getElementById("heightH").value) || 1,
+    EGPa: parseFloat(document.getElementById("modE").value) || 200,
+    Amm2: parseFloat(document.getElementById("areaA").value) || 100
+  };
+}
+
+// Dynamic SVG Drawing
+function drawTruss() {
+  const { P, angDeg, L, H } = getInputs();
+  const svg = document.getElementById("trussSvg");
+
+  // Drawing area bounds
+  const xMin = 70, xMax = 410, yBase = 190, yTopMax = 55;
+  // Scale based on actual total span (2L) and H
+  const span = 2 * L;
+  const scaleX = (xMax - xMin) / span;
+  const scaleY = (yBase - yTopMax) / Math.max(H, 1);
+
+  // Node coordinates
+  const x1 = xMin;
+  const x2 = xMin + L * scaleX;
+  const x3 = xMin + 2 * L * scaleX;
+  const x4 = x2;
+  const y4 = yBase - H * scaleY;
+
+  // Load arrow vector
+  const rad = angDeg * Math.PI / 180;
+  const arrowLen = 52;
+  // Arrow points FROM tip TO node (force applied at node)
+  const dxArrow = -Math.cos(rad) * arrowLen;
+  const dyArrow =  Math.sin(rad) * arrowLen;
+  const tipX = x4 + dxArrow;
+  const tipY = y4 + dyArrow;
+
+  // Perpendicular offsets for arrowhead
+  const ux = (x4 - tipX) / arrowLen;
+  const uy = (y4 - tipY) / arrowLen;
+  const px = -uy, py = ux;
+  const headLen = 10, headW = 5;
+  const h1x = x4 - ux * headLen + px * headW;
+  const h1y = y4 - uy * headLen + py * headW;
+  const h2x = x4 - ux * headLen - px * headW;
+  const h2y = y4 - uy * headLen - py * headW;
+
+  // Label position near arrow tail
+  const labelX = tipX + (-Math.cos(rad)) * 8;
+  const labelY = tipY + (Math.sin(rad)) * 8 - 4;
+
+  const PText = `P (${P} kN)`;
+
+  svg.innerHTML = `
+    <!-- Axes -->
+    <line x1="25" y1="35" x2="25" y2="205" stroke="#64748b" stroke-width="1.5"/>
+    <line x1="25" y1="205" x2="55" y2="205" stroke="#64748b" stroke-width="1.5"/>
+    <text x="30" y="45" font-size="11" fill="#334155">+y</text>
+    <text x="48" y="217" font-size="11" fill="#334155">+x</text>
+
+    <!-- Members -->
+    <line x1="${x1}" y1="${yBase}" x2="${x2}" y2="${yBase}" stroke="#0f172a" stroke-width="4"/>
+    <line x1="${x2}" y1="${yBase}" x2="${x3}" y2="${yBase}" stroke="#0f172a" stroke-width="4"/>
+    <line x1="${x1}" y1="${yBase}" x2="${x4}" y2="${y4}" stroke="#0f172a" stroke-width="4"/>
+    <line x1="${x2}" y1="${yBase}" x2="${x4}" y2="${y4}" stroke="#0f172a" stroke-width="4"/>
+    <line x1="${x4}" y1="${y4}" x2="${x3}" y2="${yBase}" stroke="#0f172a" stroke-width="4"/>
+
+    <!-- Pin Support at Node 1 -->
+    <polygon points="${x1},${yBase} ${x1-14},${yBase+24} ${x1+14},${yBase+24}" fill="none" stroke="#0f172a" stroke-width="2"/>
+    <line x1="${x1-18}" y1="${yBase+24}" x2="${x1+18}" y2="${yBase+24}" stroke="#0f172a" stroke-width="2"/>
+    <text x="${x1-18}" y="${yBase+38}" font-size="10" fill="#0f172a" font-weight="bold">Pin 1</text>
+
+    <!-- Roller Support at Node 3 -->
+    <polygon points="${x3},${yBase} ${x3-12},${yBase+18} ${x3+12},${yBase+18}" fill="none" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="${x3-8}" cy="${yBase+22}" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+    <circle cx="${x3+8}" cy="${yBase+22}" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+    <line x1="${x3-16}" y1="${yBase+26}" x2="${x3+16}" y2="${yBase+26}" stroke="#0f172a" stroke-width="2"/>
+    <text x="${x3-24}" y="${yBase+40}" font-size="10" fill="#0f172a" font-weight="bold">Roller 3</text>
+
+    <!-- Dynamic Red Load Arrow -->
+    <line x1="${tipX}" y1="${tipY}" x2="${x4}" y2="${y4}" stroke="#dc2626" stroke-width="3"/>
+    <polygon points="${x4},${y4} ${h1x},${h1y} ${h2x},${h2y}" fill="#dc2626"/>
+    <text x="${labelX}" y="${labelY}" font-size="12" fill="#dc2626" font-weight="bold">${PText}</text>
+
+    <!-- Nodes -->
+    <circle cx="${x1}" cy="${yBase}" r="5" fill="#0b1d3a"/>
+    <circle cx="${x2}" cy="${yBase}" r="5" fill="#0b1d3a"/>
+    <circle cx="${x3}" cy="${yBase}" r="5" fill="#0b1d3a"/>
+    <circle cx="${x4}" cy="${y4}" r="5" fill="#0b1d3a"/>
+    <text x="${x1-4}" y="${yBase-10}" font-size="11" font-weight="bold" fill="#0b1d3a">1</text>
+    <text x="${x2-4}" y="${yBase+18}" font-size="11" font-weight="bold" fill="#0b1d3a">2</text>
+    <text x="${x3+8}" y="${yBase-8}" font-size="11" font-weight="bold" fill="#0b1d3a">3</text>
+    <text x="${x4+8}" y="${y4+4}" font-size="11" font-weight="bold" fill="#0b1d3a">4</text>
+
+    <!-- Dimension Labels -->
+    <text x="${(x1+x2)/2 - 12}" y="${yBase+18}" font-size="10" fill="#475569">${L} m</text>
+    <text x="${(x2+x3)/2 - 12}" y="${yBase+18}" font-size="10" fill="#475569">${L} m</text>
+    <text x="${x2+8}" y="${(yBase+y4)/2}" font-size="10" fill="#475569">H = ${H} m</text>
+  `;
+}
+
+function onInputChange() {
+  drawTruss();
+  solveTruss();
+}
+
 function gaussSolve(A, b) {
   const n = b.length;
   let M = A.map((row, i) => [...row, b[i]]);
@@ -360,43 +406,30 @@ function gaussSolve(A, b) {
 
 function solveTruss() {
   try {
-    const P = parseFloat(document.getElementById("loadP").value);     // kN
-    const angDeg = parseFloat(document.getElementById("loadAngle").value);
-    const L = parseFloat(document.getElementById("panelL").value);    // m
-    const H = parseFloat(document.getElementById("heightH").value);   // m
-    const EGPa = parseFloat(document.getElementById("modE").value);
-    const Amm2 = parseFloat(document.getElementById("areaA").value);
+    const { P, angDeg, L, H, EGPa, Amm2 } = getInputs();
 
     const E = EGPa * 1e9;
     const A = Amm2 * 1e-6;
     const angRad = angDeg * Math.PI / 180;
-    const Px = P * 1000 * Math.cos(angRad); // N
-    const Py = P * 1000 * Math.sin(angRad); // N
+    const Px = P * 1000 * Math.cos(angRad);
+    const Py = P * 1000 * Math.sin(angRad);
 
-    // Nodes: 1(0,0), 2(L,0), 3(2L,0), 4(L,H)
     const nodes = {
       1: [0, 0],
       2: [L, 0],
       3: [2*L, 0],
       4: [L, H]
     };
-    const nodeOrder = [1, 2, 3, 4];
     const idx = {1:0, 2:1, 3:2, 4:3};
     const ndof = 8;
-
-    // Elements: [ni, nj]
-    const elems = [
-      [1,2], [2,3], [1,4], [4,2], [4,3]
-    ];
+    const elems = [[1,2],[2,3],[1,4],[4,2],[4,3]];
 
     let K = Array.from({length: ndof}, () => Array(ndof).fill(0));
     let F = Array(ndof).fill(0);
 
-    // Load at Node 4
     F[2*idx[4]]   += Px;
     F[2*idx[4]+1] += Py;
 
-    // Assemble K
     elems.forEach(([ni, nj]) => {
       const [xi, yi] = nodes[ni], [xj, yj] = nodes[nj];
       const dx = xj - xi, dy = yj - yi;
@@ -415,8 +448,7 @@ function solveTruss() {
           K[dofs[i]][dofs[j]] += k * ke[i][j];
     });
 
-    // Supports: Node 1 fixed x,y; Node 3 fixed y only
-    const fixed = new Set([0, 1, 5]); // dof 0=1x, 1=1y, 5=3y
+    const fixed = new Set([0, 1, 5]);
     const free = [];
     for (let d=0; d<ndof; d++) if (!fixed.has(d)) free.push(d);
 
@@ -427,7 +459,6 @@ function solveTruss() {
     let u = Array(ndof).fill(0);
     free.forEach((d, i) => u[d] = uf[i]);
 
-    // Reactions R = K*u - F
     let R = Array(ndof).fill(0);
     for (let i=0; i<ndof; i++) {
       let sum = 0;
@@ -435,7 +466,6 @@ function solveTruss() {
       R[i] = sum - F[i];
     }
 
-    // Member Forces
     let rowsHTML = `<table class="member-table">
       <tr><th>Member</th><th>Length (m)</th><th>Axial Force (kN)</th><th>State</th><th>Stress (MPa)</th></tr>`;
     let forcesList = [];
@@ -465,7 +495,6 @@ function solveTruss() {
     rowsHTML += `</table>`;
     document.getElementById("memberTableWrap").innerHTML = rowsHTML;
 
-    // Update 3 Dark Navy Result Cards
     const Rx1 = R[0] / 1000;
     const Ry1 = R[1] / 1000;
     const Ry3 = R[5] / 1000;
@@ -474,15 +503,14 @@ function solveTruss() {
     document.getElementById("resRy").textContent = `${Ry1.toFixed(2)} kN`;
     document.getElementById("resR3").textContent = `${Ry3.toFixed(2)} kN`;
 
-    // Step-by-Step bullets
     const f14 = forcesList.find(f => (f.ni===1 && f.nj===4) || (f.ni===4 && f.nj===1));
     const f24 = forcesList.find(f => (f.ni===2 && f.nj===4) || (f.ni===4 && f.nj===2));
     const f43 = forcesList.find(f => (f.ni===4 && f.nj===3) || (f.ni===3 && f.nj===4));
 
     document.getElementById("stepList").innerHTML = `
       <li>Angle conversion: ${angDeg.toFixed(1)}° × (π / 180) = ${angRad.toFixed(4)} rad</li>
-      <li>Force components at Node 4: P<sub>x</sub> = ${P.toFixed(2)} cos(${angDeg}°) = ${(Px/1000).toFixed(2)} kN; P<sub>y</sub> = ${P.toFixed(2)} sin(${angDeg}°) = ${(Py/1000).toFixed(2)} kN</li>
-      <li>Global equilibrium (ΣM<sub>Pin 1</sub> = 0): R<sub>3y</sub>(${2*L.toFixed(1)} m) + P<sub>y</sub>(${L.toFixed(1)} m) = 0 ⇒ R<sub>3y</sub> = ${Ry3.toFixed(2)} kN</li>
+      <li>Force components at Node 4: P<sub>x</sub> = ${P} cos(${angDeg}°) = ${(Px/1000).toFixed(2)} kN; P<sub>y</sub> = ${P} sin(${angDeg}°) = ${(Py/1000).toFixed(2)} kN</li>
+      <li>Global moment about Pin 1 (ΣM<sub>1</sub> = 0): R<sub>3y</sub>(${2*L} m) + P<sub>y</sub>(${L} m) = 0 ⇒ R<sub>3y</sub> = ${Ry3.toFixed(2)} kN</li>
       <li>Vertical equilibrium (ΣF<sub>y</sub> = 0): R<sub>1y</sub> + R<sub>3y</sub> + P<sub>y</sub> = 0 ⇒ R<sub>1y</sub> = ${Ry1.toFixed(2)} kN</li>
       <li>Horizontal equilibrium (ΣF<sub>x</sub> = 0): R<sub>1x</sub> + P<sub>x</sub> = 0 ⇒ R<sub>1x</sub> = ${Rx1.toFixed(2)} kN</li>
       <li>Member axial forces (Direct Stiffness): N<sub>1-4</sub> = ${f14.axialkN.toFixed(2)} kN (${f14.state}), N<sub>4-2</sub> = ${f24.axialkN.toFixed(2)} kN (${f24.state}), N<sub>4-3</sub> = ${f43.axialkN.toFixed(2)} kN (${f43.state})</li>
@@ -493,8 +521,10 @@ function solveTruss() {
   }
 }
 
-// Auto-run on load
-window.onload = solveTruss;
+window.onload = () => {
+  drawTruss();
+  solveTruss();
+};
 </script>
 </body>
 </html>
