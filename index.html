@@ -14,37 +14,26 @@
   }
   .top-header {
     background: #0b1d3a;
-    color: #ffffff;
-    padding: 20px 28px;
+    color: #fff;
+    padding: 16px 24px;
     border-bottom: 4px solid #f5b700;
   }
-  .top-header h1 {
-    margin: 0 0 5px 0;
-    font-size: 21px;
-    font-weight: 700;
-  }
-  .top-header p {
-    margin: 0;
-    font-size: 12px;
-    color: #cbd5e1;
-  }
+  .top-header h1 { margin: 0 0 4px 0; font-size: 19px; }
+  .top-header p { margin: 0; font-size: 11.5px; color: #cbd5e1; }
+
   .main-wrap {
-    max-width: 1120px;
-    margin: 22px auto;
-    padding: 0 15px;
+    max-width: 1320px;
+    margin: 16px auto;
+    padding: 0 12px;
   }
   .card {
-    background: #ffffff;
+    background: #fff;
     border-radius: 10px;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
-    padding: 20px 24px;
-    margin-bottom: 22px;
+    box-shadow: 0 2px 10px rgba(15,23,42,0.08);
+    padding: 16px 20px;
+    margin-bottom: 20px;
   }
-  .card h2 {
-    margin: 0 0 6px 0;
-    font-size: 18px;
-    color: #0b1d3a;
-  }
+  .card h2 { margin: 0 0 5px 0; font-size: 18px; color: #0b1d3a; }
   .badge {
     display: inline-block;
     background: #e8f1fb;
@@ -53,661 +42,615 @@
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 5px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
-  .grid-2 {
+
+  /* MECH SIMULATOR DARK SHELL */
+  .sim-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    color: #e2e8f0;
+  }
+  .tool-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tool-btn {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tool-btn:hover { background: #334155; }
+  .tool-btn.active {
+    background: #f59e0b;
+    color: #0b101b;
+    border-color: #f59e0b;
+  }
+  .tool-btn.orange {
+    background: #ea580c;
+    border-color: #ea580c;
+    color: #fff;
+  }
+
+  .sim-layout {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: 20px;
-    align-items: start;
-    margin-bottom: 16px;
+    grid-template-columns: 1fr 310px;
+    gap: 12px;
+    background: #070b14;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #1e293b;
   }
-  .diagram-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+
+  .stage-box {
+    background: #0b101b;
+    border: 1px solid #1e293b;
     border-radius: 8px;
-    padding: 8px;
-    text-align: center;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
   }
-  svg { width: 100%; height: 290px; display: block; }
-  .control-panel {
+  .stage-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid #1e293b;
+    background: #090d16;
+    font-family: Consolas, monospace;
+    font-size: 11.5px;
+  }
+  .status-badge {
+    background: #0f172a;
+    border: 1px solid #166534;
+    color: #4ade80;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .status-badge.warn {
+    border-color: #854d0e;
+    color: #facc15;
+  }
+  .status-badge.bad {
+    border-color: #991b1b;
+    color: #f87171;
+  }
+
+  .canvas-container {
+    position: relative;
+    background-color: #090d16;
+    background-image: radial-gradient(#1e293b 1px, transparent 1px);
+    background-size: 22px 22px;
+    min-height: 410px;
+  }
+  svg#trussSvg {
+    width: 100%;
+    height: 410px;
+    display: block;
+    user-select: none;
+  }
+  .canvas-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 14px;
+    font-size: 11px;
+    color: #4ade80;
+    font-family: Consolas, monospace;
+    pointer-events: none;
+  }
+
+  .stage-legend {
+    display: flex;
+    justify-content: flex-end;
+    gap: 14px;
+    padding: 6px 12px;
+    background: #090d16;
+    border-top: 1px solid #1e293b;
+    font-size: 11px;
+    color: #94a3b8;
+  }
+  .leg-item { display: flex; align-items: center; gap: 5px; }
+  .leg-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+
+  /* RIGHT SIDEBAR */
+  .sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #e2e8f0;
+  }
+  .side-card {
+    background: #0d1424;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .side-title {
+    color: #f59e0b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .side-status {
+    font-size: 14px;
+    font-weight: 700;
+    color: #4ade80;
+    margin-bottom: 8px;
+  }
+  .side-status.warn { color: #facc15; }
+  .side-status.bad { color: #f87171; }
+
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid #1e293b;
+    color: #cbd5e1;
+    font-family: Consolas, monospace;
+  }
+  .kv-row strong { color: #f8fafc; }
+
+  .side-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #94a3b8;
+    margin-top: 8px;
+  }
+  .redundant-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .pill {
+    background: #162033;
+    border: 1px solid #334155;
+    color: #cbd5e1;
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: monospace;
+  }
+
+  .side-field { margin-bottom: 8px; }
+  .side-field label {
+    display: block;
+    font-size: 11px;
+    color: #94a3b8;
+    margin-bottom: 3px;
+  }
+  .side-field input, .side-field select {
+    width: 100%;
+    padding: 7px 8px;
+    background: #111827;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  /* Controls below simulator */
+  .controls-panel {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 8px;
     padding: 14px;
+    margin-top: 14px;
   }
-  .template-title {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #b45309;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-  .dim-row {
+  .tpl-row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .dark-input-group label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    color: #cbd5e1;
-    margin-bottom: 4px;
-  }
-  .dark-input-group input {
-    width: 100%;
-    padding: 8px 9px;
-    background: #0f172a;
-    border: 1px solid #334155;
-    color: #f8fafc;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-  }
-  .dark-input-group input:focus {
-    outline: none;
-    border-color: #f5b700;
-  }
-  .template-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 8px;
+    margin-bottom: 12px;
   }
   .tpl-btn {
     background: #172033;
     color: #e2e8f0;
     border: 1px solid #334155;
-    border-radius: 7px;
-    padding: 9px 6px;
-    font-size: 12px;
+    border-radius: 6px;
+    padding: 8px 4px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
-    text-align: center;
-    transition: all 0.15s;
-  }
-  .tpl-btn:hover {
-    background: #23324d;
-    border-color: #64748b;
   }
   .tpl-btn.active {
     background: #0b1d3a;
     border: 2px solid #f5b700;
     color: #facc15;
   }
-  .inputs-grid {
+  .inputs-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-top: 14px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
   }
   .input-group label {
     display: block;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 600;
     color: #334155;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .input-group input {
     width: 100%;
-    padding: 8px 10px;
+    padding: 7px 8px;
     border: 1px solid #cbd5e1;
     border-radius: 5px;
-    font-size: 13px;
-    color: #0f172a;
-    background: #fff;
+    font-size: 12.5px;
   }
-  .btn-run {
-    display: inline-block;
-    margin-top: 14px;
-    background: #0b1d3a;
-    color: #fff;
-    border: none;
-    padding: 10px 20px;
-    font-size: 13px;
-    font-weight: 600;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-  .btn-run:hover { background: #16325c; }
+
   .steps-box {
     background: #f8fafc;
     border-left: 4px solid #0b1d3a;
     border-radius: 6px;
-    padding: 14px 18px;
-    margin-bottom: 14px;
+    padding: 12px 16px;
+    margin-top: 14px;
   }
-  .steps-box h3 {
-    margin: 0 0 8px 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: #0b1d3a;
-  }
+  .steps-box h3 { margin: 0 0 6px 0; font-size: 13px; color: #0b1d3a; }
   .steps-box ul {
     margin: 0;
     padding-left: 18px;
-    font-size: 12.5px;
-    line-height: 1.7;
-    color: #1e293b;
-    font-family: "Consolas", "Courier New", monospace;
-  }
-  .results-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-  .result-card {
-    background: #0b1d3a;
-    color: #ffffff;
-    border-radius: 7px;
-    padding: 14px 16px;
-  }
-  .result-card .r-label {
-    font-size: 11px;
-    color: #cbd5e1;
-    margin-bottom: 5px;
-  }
-  .result-card .r-value {
-    font-size: 19px;
-    font-weight: 700;
-    color: #facc15;
-  }
-  .member-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 14px;
     font-size: 12px;
+    line-height: 1.7;
+    font-family: Consolas, monospace;
   }
-  .member-table th, .member-table td {
-    border: 1px solid #cbd5e1;
-    padding: 6px 8px;
-    text-align: center;
+
+  @media (max-width: 980px) {
+    .sim-layout { grid-template-columns: 1fr; }
+    .tpl-row { grid-template-columns: repeat(2, 1fr); }
+    .inputs-row { grid-template-columns: repeat(2, 1fr); }
   }
-  .member-table th {
-    background: #0b1d3a;
-    color: #fff;
-  }
-  .member-table tr:nth-child(even) { background: #f8fafc; }
 </style>
 </head>
 <body>
 
 <div class="top-header">
-  <h1>Statics of Rigid Bodies — Interactive Solver Portfolio</h1>
-  <p>Student Name: [26-07386-creator] &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; SI Units (kN, m, Pa)</p>
+  <h1>Statics of Rigid Bodies — Interactive Truss Solver Portfolio</h1>
+  <p>Student Name: [26-07386-creator] &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; Direct Stiffness Method &amp; Interactive Drawing (SI Units: kN, m)</p>
 </div>
 
 <div class="main-wrap">
   <div class="card">
-    <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
-    <div class="badge">Source: Lecture Example — Multi-Type Truss Generator &amp; Matrix Stiffness Solver</div>
+    <h2>Solver 1: 2D Truss Analysis (MechSimulator Style)</h2>
+    <div class="badge">10 Templates: Warren, Pratt, Howe, K-truss, Pratt roof, Howe roof, Fink (W), Triangle, Wall cantilever, Two supports (Draw Mode)</div>
 
-    <div class="grid-2">
-      <!-- Left: Dynamic SVG -->
-      <div class="diagram-box">
-        <svg id="trussSvg" viewBox="0 0 520 290" xmlns="http://www.w3.org/2000/svg"></svg>
-        <div style="font-size:11px; color:#64748b; margin-top:4px;">
-          Sign Convention: +right, +up; +tension, -compression
-        </div>
+    <!-- Top Toolbar (for Two Supports draw mode) -->
+    <div class="sim-toolbar">
+      <div class="tool-group">
+        <button class="tool-btn orange" id="btnSelect" onclick="setDrawTool('select')">↖ Select</button>
+        <button class="tool-btn" id="btnMember" onclick="setDrawTool('member')">╱ Member</button>
+        <button class="tool-btn" id="btnSupport" onclick="setDrawTool('support')">△ Support</button>
+        <button class="tool-btn" id="btnLoad" onclick="setDrawTool('load')">⬇ Load</button>
+        <button class="tool-btn" id="btnErase" onclick="setDrawTool('erase')">⌫ Erase</button>
       </div>
-
-      <!-- Right: Template Selector + Inputs -->
-      <div class="control-panel">
-        <div class="template-title">START FROM A TEMPLATE</div>
-
-        <div class="dim-row">
-          <div class="dark-input-group">
-            <label>Panels</label>
-            <input type="number" id="panels" value="4" min="2" max="12" oninput="onTemplateChange()">
-          </div>
-          <div class="dark-input-group">
-            <label>Span (m)</label>
-            <input type="number" id="span" value="12" step="any" oninput="onTemplateChange()">
-          </div>
-          <div class="dark-input-group">
-            <label>Height (m)</label>
-            <input type="number" id="height" value="3" step="any" oninput="onTemplateChange()">
-          </div>
-        </div>
-
-        <div class="template-grid">
-          <button class="tpl-btn" data-type="warren" onclick="selectTemplate('warren')">Warren</button>
-          <button class="tpl-btn active" data-type="pratt" onclick="selectTemplate('pratt')">Pratt</button>
-          <button class="tpl-btn" data-type="howe" onclick="selectTemplate('howe')">Howe</button>
-          <button class="tpl-btn" data-type="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
-          <button class="tpl-btn" data-type="pratt_roof" onclick="selectTemplate('pratt_roof')">Pratt roof</button>
-          <button class="tpl-btn" data-type="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
-          <button class="tpl-btn" data-type="fink" onclick="selectTemplate('fink')">Fink (W)</button>
-          <button class="tpl-btn" data-type="triangle" onclick="selectTemplate('triangle')">Triangle</button>
-          <button class="tpl-btn" data-type="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
-          <button class="tpl-btn" data-type="two_supports" onclick="selectTemplate('two_supports')">Two supports</button>
-        </div>
-
-        <div class="inputs-grid">
-          <div class="input-group">
-            <label>Applied Load P (kN)</label>
-            <input type="number" id="loadP" value="10" step="any" oninput="onInputChange()">
-          </div>
-          <div class="input-group">
-            <label>Load Angle from Horizontal (deg)</label>
-            <input type="number" id="loadAngle" value="90" step="any" oninput="onInputChange()">
-          </div>
-          <div class="input-group">
-            <label>Elastic Modulus E (GPa)</label>
-            <input type="number" id="modE" value="200" step="any" oninput="onInputChange()">
-          </div>
-          <div class="input-group">
-            <label>Area A (mm²)</label>
-            <input type="number" id="areaA" value="100" step="any" oninput="onInputChange()">
-          </div>
-        </div>
-        <button class="btn-run" onclick="runAll()">▶ Run Truss Analysis</button>
+      <div class="tool-group">
+        <button class="tool-btn" onclick="clearDrawCanvas()">New / Reset Canvas</button>
+        <span style="font-size:11.5px;color:#94a3b8;">Grid: 0.50 m &nbsp;|&nbsp; SI Units</span>
       </div>
     </div>
 
+    <!-- Main Simulator Dark Layout -->
+    <div class="sim-layout">
+      <div class="stage-box">
+        <div class="stage-topbar">
+          <span style="color:#cbd5e1;">⚙ DISPLAY CONTROLS ▾</span>
+          <span id="topStatusBadge" class="status-badge">m + r = 13 + 3 = 2j = 16 &nbsp; rank 16/16 &nbsp; Stable · determinate</span>
+        </div>
+
+        <div class="canvas-container">
+          <svg id="trussSvg" viewBox="0 0 960 410" xmlns="http://www.w3.org/2000/svg"></svg>
+          <div class="canvas-hint" id="canvasHint">Template Mode: Warren Truss (12.00 m span, 3.00 m height)</div>
+        </div>
+
+        <div class="stage-legend">
+          <div class="leg-item"><span class="leg-line" style="background:#10b981;"></span> Tension</div>
+          <div class="leg-item"><span class="leg-line" style="background:#ef4444;"></span> Compression</div>
+          <div class="leg-item"><span class="leg-line" style="background:#64748b;"></span> Zero</div>
+          <div class="leg-item"><span class="leg-line" style="background:#f59e0b;"></span> Load</div>
+          <div class="leg-item"><span class="leg-line" style="background:#3b82f6;"></span> Reaction</div>
+        </div>
+      </div>
+
+      <!-- Right Sidebar -->
+      <div class="sidebar">
+        <div class="side-card">
+          <div class="side-title">STRUCTURE CHECK</div>
+          <div class="side-status" id="sideStatus">Stable · statically determinate</div>
+
+          <div class="kv-row"><span>members m</span><strong id="sideM">15</strong></div>
+          <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
+          <div class="kv-row"><span>joints j</span><strong id="sideJ">9</strong></div>
+          <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
+          <div class="kv-row"><span>rank of equations</span><strong id="sideRank">18</strong></div>
+
+          <div class="side-desc" id="sideDesc">
+            Equilibrium alone gives every force. Removing any member would turn the truss into a mechanism.
+          </div>
+          <div class="redundant-pills" id="sidePills"></div>
+        </div>
+
+        <div class="side-card">
+          <div class="side-title">DESIGN / PARAMETERS</div>
+          <div class="side-field">
+            <label>Default section</label>
+            <select id="sectionSel">
+              <option>CHS 60.3×4.0 · A 707 mm²</option>
+              <option>W 150×22 · A 2860 mm²</option>
+              <option>Angle 50×50×5 · A 480 mm²</option>
+            </select>
+          </div>
+          <div class="side-field">
+            <label>Material</label>
+            <select id="materialSel">
+              <option>Steel S275 (EN 10025)</option>
+              <option>Steel A36</option>
+              <option>Aluminum 6061-T6</option>
+            </select>
+          </div>
+          <div class="kv-row"><span>Applied Load P</span><strong id="sidePVal">10.0 kN</strong></div>
+          <div class="kv-row"><span>Span / Height</span><strong id="sideSpanVal">12.0 m / 3.0 m</strong></div>
+          <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">11.2 kN</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Template & Numeric Controls -->
+    <div class="controls-panel">
+      <div style="font-size:11px;font-weight:700;color:#b45309;margin-bottom:6px;">START FROM A TEMPLATE (Exact 10 Types)</div>
+      <div class="tpl-row">
+        <button class="tpl-btn" data-tpl="warren" onclick="selectTemplate('warren')">Warren</button>
+        <button class="tpl-btn" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
+        <button class="tpl-btn active" data-tpl="howe" onclick="selectTemplate('howe')">Howe</button>
+        <button class="tpl-btn" data-tpl="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
+        <button class="tpl-btn" data-tpl="pratt_roof" onclick="selectTemplate('pratt_roof')">Pratt roof</button>
+        <button class="tpl-btn" data-tpl="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
+        <button class="tpl-btn" data-tpl="fink" onclick="selectTemplate('fink')">Fink (W)</button>
+        <button class="tpl-btn" data-tpl="triangle" onclick="selectTemplate('triangle')">Triangle</button>
+        <button class="tpl-btn" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
+        <button class="tpl-btn" data-tpl="two_supports" onclick="selectTemplate('two_supports')">Two supports</button>
+      </div>
+
+      <div class="inputs-row">
+        <div class="input-group">
+          <label>Panels</label>
+          <input type="number" id="panels" value="4" min="2" max="8" oninput="runTemplate()">
+        </div>
+        <div class="input-group">
+          <label>Span (m)</label>
+          <input type="number" id="span" value="12" step="any" oninput="runTemplate()">
+        </div>
+        <div class="input-group">
+          <label>Height (m)</label>
+          <input type="number" id="height" value="3" step="any" oninput="runTemplate()">
+        </div>
+        <div class="input-group">
+          <label>Load P (kN)</label>
+          <input type="number" id="loadP" value="10" step="any" oninput="runTemplate()">
+        </div>
+        <div class="input-group">
+          <label>Load Angle (deg, 90 = down)</label>
+          <input type="number" id="loadAngle" value="90" step="any" oninput="runTemplate()">
+        </div>
+      </div>
+    </div>
+
+    <!-- Step-by-Step Calculation Box -->
     <div class="steps-box">
       <h3>Step-by-Step Stiffness &amp; Equilibrium Calculation</h3>
       <ul id="stepList"><li>Computing...</li></ul>
     </div>
-
-    <div class="results-grid">
-      <div class="result-card">
-        <div class="r-label">Reaction at Left Support (Rx)</div>
-        <div class="r-value" id="resRx">0.00 kN</div>
-      </div>
-      <div class="result-card">
-        <div class="r-label">Reaction at Left Support (Ry)</div>
-        <div class="r-value" id="resRy">0.00 kN</div>
-      </div>
-      <div class="result-card">
-        <div class="r-label">Reaction at Right Support (Ry)</div>
-        <div class="r-value" id="resR3">0.00 kN</div>
-      </div>
-    </div>
-
-    <div id="memberTableWrap"></div>
   </div>
 </div>
 
 <script>
-let currentTemplate = "pratt";
+let currentTemplate = "howe";
+let drawTool = "select";
+
+// Interactive Drawing Canvas state (for Two supports / Custom drawing)
+let customNodes = []; // {id, x, y, label, support: null|'pin'|'roller', load: null|{fx,fy}}
+let customElems = []; // {ni, nj}
+let selectedNodeIdx = null;
+let dragFromIdx = null;
 
 function selectTemplate(tpl) {
   currentTemplate = tpl;
   document.querySelectorAll(".tpl-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.type === tpl);
+    b.classList.toggle("active", b.dataset.tpl === tpl);
   });
-  runAll();
-}
 
-function getNum(id, fallback) {
-  const v = parseFloat(document.getElementById(id).value);
-  return isNaN(v) ? fallback : v;
-}
-
-// Generate generic truss geometry based on selected template
-function buildTrussModel(type, panels, span, height) {
-  const nodes = {};     // id -> [x, y]
-  const elems = [];     // [ni, nj]
-  const supports = {};  // id -> [fixX, fixY]
-  let loadNode = null;
-
-  const dx = span / panels;
-
-  if (type === "triangle") {
-    const p = Math.max(2, panels);
-    for (let i = 0; i <= p; i++) nodes[i+1] = [i*dx, 0];
-    nodes[p+2] = [span/2, height];
-    for (let i = 1; i < p; i++) elems.push([i, i+1]);
-    for (let i = 1; i <= p; i++) {
-      if (i < p) elems.push([i, p+2]);
-      if (i+1 <= p) elems.push([p+2, i+1]);
-    }
-    supports[1] = [true, true];
-    supports[p] = [false, true];
-    loadNode = p+2;
-  } else if (type === "cantilever") {
-    const p = Math.max(2, panels);
-    const levels = Math.max(2, panels);
-    // Simple wall cantilever truss (2 rows)
-    for (let i = 0; i <= p; i++) {
-      nodes[i+1] = [i*dx, 0];
-      nodes[i+1 + (p+1)] = [i*dx, height];
-    }
-    for (let i = 0; i <= p; i++) {
-      if (i < p) elems.push([i+1, i+2]); // bottom
-      if (i < p) elems.push([i+1+(p+1), i+2+(p+1)]); // top
-      elems.push([i+1, i+1+(p+1)]); // vertical
-      if (i < p) elems.push([i+1, i+2+(p+1)]); // diagonal
-    }
-    supports[1] = [true, true];
-    supports[p+1] = [true, true];
-    loadNode = p + 1 + (p+1);
-  } else if (type === "warren" || type === "pratt" || type === "howe" || type === "ktruss") {
-    const p = Math.max(2, panels);
-    const topY = height;
-    // Bottom chord nodes 1..p+1
-    for (let i = 0; i <= p; i++) nodes[i+1] = [i*dx, 0];
-    // Top chord nodes: alternate / shifted
-    let topIds = [];
-    if (type === "warren") {
-      for (let i = 0; i < p; i++) {
-        const nid = (p+2) + i;
-        nodes[nid] = [(i + 0.5)*dx, topY];
-        topIds.push(nid);
-      }
-      for (let i = 1; i <= p; i++) elems.push([i, i+1]);
-      for (let i = 0; i < p; i++) {
-        elems.push([i+1, topIds[i]]);
-        elems.push([topIds[i], i+2]);
-        if (i < p-1) elems.push([topIds[i], topIds[i+1]]);
-      }
-    } else {
-      // Pratt / Howe / K-truss: top nodes above internal bottom nodes or full grid
-      for (let i = 0; i <= p; i++) {
-        const nid = (p+2) + i;
-        nodes[nid] = [i*dx, topY];
-        topIds.push(nid);
-      }
-      for (let i = 1; i <= p; i++) elems.push([i, i+1]);
-      for (let i = 0; i < p; i++) elems.push([topIds[i], topIds[i+1]]);
-      for (let i = 0; i <= p; i++) elems.push([i+1, topIds[i]]);
-      for (let i = 0; i < p; i++) {
-        if (type === "pratt" || type === "ktruss") {
-          elems.push([i+1, topIds[i+1]]);
-        } else {
-          elems.push([topIds[i], i+2]);
-        }
-        if (type === "ktruss" && i+1 < p) elems.push([topIds[i], topIds[i+1]]);
-      }
-      if (type === "ktruss") {
-        // Mid verticals already covered; add center K struts
-        const mid = Math.floor(p/2);
-        if (nodes[mid+1] && nodes[topIds[mid]]) elems.push([mid+1, topIds[mid]]);
-      }
-    }
-    supports[1] = [true, true];
-    supports[p+1] = [false, true];
-    loadNode = topIds[Math.floor(topIds.length/2)];
+  if (tpl === "two_supports") {
+    initTwoSupportsBlank();
   } else {
-    // Roof types: pratt_roof, howe_roof, fink
-    const p = Math.max(2, panels);
-    for (let i = 0; i <= p; i++) nodes[i+1] = [i*dx, 0];
-    const apex = p+2;
-    nodes[apex] = [span/2, height];
-    // bottom chord
-    for (let i = 1; i <= p; i++) elems.push([i, i+1]);
-    // rafters
-    for (let i = 1; i <= p; i++) {
-      if (i <= p/2) elems.push([i, apex]);
-      if (i >= p/2) elems.push([apex, i]);
+    setDrawTool("select");
+    runTemplate();
+  }
+}
+
+function setDrawTool(tool) {
+  drawTool = tool;
+  const map = { select: "btnSelect", member: "btnMember", support: "btnSupport", load: "btnLoad", erase: "btnErase" };
+  Object.keys(map).forEach(k => {
+    document.getElementById(map[k]).classList.toggle("active", k === tool);
+  });
+  if (currentTemplate !== "two_supports" && tool !== "select") {
+    // Switch automatically to Two supports draw canvas if user clicks Member/Support/Load
+    currentTemplate = "two_supports";
+    document.querySelectorAll(".tpl-btn").forEach(b => b.classList.toggle("active", b.dataset.tpl === "two_supports"));
+    if (customNodes.length === 0) initTwoSupportsBlank();
+    else renderCustomCanvas();
+  }
+}
+
+function initTwoSupportsBlank() {
+  customNodes = [
+    { id: 1, x: 2.0, y: 0.0, label: "A", support: "pin", load: null },
+    { id: 2, x: 10.0, y: 0.0, label: "B", support: "roller", load: null }
+  ];
+  customElems = [];
+  document.getElementById("canvasHint").textContent = "Two Supports / Draw Mode: Click 'Member' then click two nodes to connect, or click empty grid to add nodes.";
+  renderCustomCanvas();
+}
+
+function clearDrawCanvas() {
+  currentTemplate = "two_supports";
+  document.querySelectorAll(".tpl-btn").forEach(b => b.classList.toggle("active", b.dataset.tpl === "two_supports"));
+  customNodes = [];
+  customElems = [];
+  renderCustomCanvas();
+}
+
+function getNum(id, def) {
+  const v = parseFloat(document.getElementById(id).value);
+  return isNaN(v) ? def : v;
+}
+
+/* =========================================================
+   BUILD EXACT 9 TEMPLATES MATCHING MECHSIMULATOR SCREENSHOTS
+   ========================================================= */
+function buildTemplateModel(type, panels, span, height) {
+  const nodes = {};      // id -> {x, y, label}
+  const elems = [];      // {ni, nj}
+  const supports = {};   // id -> {type: 'pin'|'roller'|'wall_fix', fixX, fixY}
+  let loadNode = null;
+  let loadDir = { x: 0, y: -1 };
+  let redundantPills = [];
+  let isIndeterminate = false;
+
+  const n = Math.max(2, Math.round(panels));
+  const dx = span / n;
+
+  if (type === "warren") {
+    // Exact Warren 4-panel: B0..B4 bottom, T0..T3 top midpoints (9 joints, 15 members)
+    for (let i = 0; i <= n; i++) nodes[i + 1] = { x: i * dx, y: 0, label: "B" + i };
+    for (let i = 0; i < n; i++) nodes[(n + 2) + i] = { x: (i + 0.5) * dx, y: height, label: "T" + i };
+    for (let i = 1; i <= n; i++) elems.push({ ni: i, nj: i + 1 });
+    for (let i = 0; i < n - 1; i++) elems.push({ ni: (n + 2) + i, nj: (n + 2) + i + 1 });
+    for (let i = 0; i < n; i++) {
+      const tId = (n + 2) + i;
+      elems.push({ ni: i + 1, nj: tId });
+      elems.push({ ni: tId, nj: i + 2 });
     }
-    // web members
-    for (let i = 2; i < p; i++) {
-      if (i !== Math.floor(p/2)+1) {
-        if (type === "howe_roof") elems.push([i, apex]);
-        else if (type === "fink") {
-          if (i < p/2) elems.push([i, apex]);
-          else elems.push([apex, i]);
-        } else {
-          elems.push([i, apex]);
-        }
+    supports[1] = { type: "pin", fixX: true, fixY: true };
+    supports[n + 1] = { type: "roller", fixX: false, fixY: true };
+    loadNode = Math.floor(n / 2) + 1; // B2
+
+  } else if (type === "pratt") {
+    // Exact Pratt 4-panel: B0..B4 bottom, T1..T3 internal top (8 joints, 13 members)
+    for (let i = 0; i <= n; i++) nodes[i + 1] = { x: i * dx, y: 0, label: "B" + i };
+    const topStart = n + 2;
+    for (let i = 1; i < n; i++) nodes[topStart + (i - 1)] = { x: i * dx, y: height, label: "T" + i };
+    for (let i = 1; i <= n; i++) elems.push({ ni: i, nj: i + 1 });
+    for (let i = 0; i < n - 2; i++) elems.push({ ni: topStart + i, nj: topStart + i + 1 });
+    for (let i = 1; i < n; i++) elems.push({ ni: i + 1, nj: topStart + (i - 1) }); // verticals
+    elems.push({ ni: 1, nj: topStart });
+    elems.push({ ni: topStart + (n - 2), nj: n + 1 });
+    const mid = Math.floor(n / 2) + 1;
+    for (let i = 1; i < n; i++) {
+      if (i < mid) elems.push({ ni: topStart + (i - 1), nj: i + 2 });
+      else if (i > mid) elems.push({ ni: topStart + (i - 1), nj: i });
+    }
+    supports[1] = { type: "pin", fixX: true, fixY: true };
+    supports[n + 1] = { type: "roller", fixX: false, fixY: true };
+    loadNode = mid;
+
+  } else if (type === "howe") {
+    // Exact Howe 4-panel from screenshot:
+    // B0..B4 bottom, T1..T3 top (8 joints, 13 members)
+    // Verticals B1-T1, B2-T2, B3-T3; diagonals slope OUTWARD: B1-T2, B3-T2
+    for (let i = 0; i <= n; i++) nodes[i + 1] = { x: i * dx, y: 0, label: "B" + i };
+    const topStart = n + 2;
+    for (let i = 1; i < n; i++) nodes[topStart + (i - 1)] = { x: i * dx, y: height, label: "T" + i };
+    for (let i = 1; i <= n; i++) elems.push({ ni: i, nj: i + 1 });
+    for (let i = 0; i < n - 2; i++) elems.push({ ni: topStart + i, nj: topStart + i + 1 });
+    for (let i = 1; i < n; i++) elems.push({ ni: i + 1, nj: topStart + (i - 1) }); // verticals
+    elems.push({ ni: 1, nj: topStart }); // B0-T1
+    elems.push({ ni: topStart + (n - 2), nj: n + 1 }); // T3-B4
+    // Howe diagonals: T2-B1 and T2-B3 (sloping down outward)
+    if (n === 4) {
+      elems.push({ ni: topStart + 1, nj: 2 }); // T2-B1
+      elems.push({ ni: topStart + 1, nj: 4 }); // T2-B3
+    } else {
+      const mid = Math.floor(n / 2);
+      for (let i = 1; i < n; i++) {
+        const tId = topStart + (i - 1);
+        if (i < mid) elems.push({ ni: tId, nj: i });
+        else if (i > mid) elems.push({ ni: tId, nj: i + 2 });
       }
     }
-    supports[1] = [true, true];
-    supports[p+1] = [false, true];
-    loadNode = apex;
-  }
+    supports[1] = { type: "pin", fixX: true, fixY: true };
+    supports[n + 1] = { type: "roller", fixX: false, fixY: true };
+    loadNode = Math.floor(n / 2) + 1;
 
-  return { nodes, elems, supports, loadNode };
-}
+  } else if (type === "ktruss") {
+    // Exact K-truss from screenshot: 13 joints, 24 members, mid nodes M1..M3, 24+3 > 2*13=26 (indeterminate 1)
+    for (let i = 0; i <= n; i++) nodes[i + 1] = { x: i * dx, y: 0, label: "B" + i };
+    const topStart = n + 2;
+    for (let i = 0; i <= n; i++) nodes[topStart + i] = { x: i * dx, y: height, label: "T" + i };
+    const midStart = topStart + (n + 1);
+    for (let i = 1; i < n; i++) nodes[midStart + (i - 1)] = { x: i * dx, y: height / 2, label: "M" + i };
 
-function drawTruss(model, P, angDeg) {
-  const { nodes, supports, loadNode } = model;
-  const svg = document.getElementById("trussSvg");
+    // Bottom & top chords
+    for (let i = 1; i <= n; i++) elems.push({ ni: i, nj: i + 1 });
+    for (let i = 0; i < n; i++) elems.push({ ni: topStart + i, nj: topStart + i + 1 });
+    // End verticals B0-T0, B4-T4
+    elems.push({ ni: 1, nj: topStart });
+    elems.push({ ni: n + 1, nj: topStart + n });
 
-  const xs = Object.values(nodes).map(p => p[0]);
-  const ys = Object.values(nodes).map(p => p[1]);
-  const minX = Math.min(...xs), maxX = Math.max(...xs);
-  const minY = Math.min(...ys), maxY = Math.max(...ys);
-  const w = Math.max(maxX - minX, 1e-6);
-  const h = Math.max(maxY - minY, 1e-6);
-
-  // Drawing area with margins para laging kita ang red arrow at labels
-  const padL = 65, padR = 55, padT = 68, padB = 62;
-  const areaW = 520 - padL - padR;
-  const areaH = 290 - padT - padB;
-  const scale = Math.min(areaW / w, areaH / h);
-
-  const toSvgX = x => padL + (x - minX) * scale + (areaW - w*scale)/2;
-  // SVG y goes DOWN: higher truss y => smaller SVG y
-  const toSvgY = y => 290 - padB - (y - minY) * scale;
-
-  let svgContent = `
-    <line x1="20" y1="25" x2="20" y2="225" stroke="#64748b" stroke-width="1.4"/>
-    <line x1="20" y1="225" x2="48" y2="225" stroke="#64748b" stroke-width="1.4"/>
-    <text x="25" y="35" font-size="10" fill="#334155">+y</text>
-    <text x="40" y="237" font-size="10" fill="#334155">+x</text>
-  `;
-
-  // Members
-  model.elems.forEach(([ni, nj]) => {
-    const [xi, yi] = nodes[ni];
-    const [xj, yj] = nodes[nj];
-    svgContent += `<line x1="${toSvgX(xi)}" y1="${toSvgY(yi)}" x2="${toSvgX(xj)}" y2="${toSvgY(yj)}" stroke="#0f172a" stroke-width="3.5"/>`;
-  });
-
-  // Supports & Nodes
-  Object.keys(nodes).forEach(idStr => {
-    const id = parseInt(idStr);
-    const [x, y] = nodes[id];
-    const sx = toSvgX(x), sy = toSvgY(y);
-
-    if (supports[id]) {
-      const [fx, fy] = supports[id];
-      if (fx && fy) {
-        svgContent += `<polygon points="${sx},${sy} ${sx-11},${sy+18} ${sx+11},${sy+18}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
-        svgContent += `<line x1="${sx-14}" y1="${sy+18}" x2="${sx+14}" y2="${sy+18}" stroke="#0f172a" stroke-width="1.8"/>`;
-      } else if (fy) {
-        svgContent += `<polygon points="${sx},${sy} ${sx-10},${sy+15} ${sx+10},${sy+15}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
-        svgContent += `<circle cx="${sx-6}" cy="${sy+19}" r="3.2" fill="none" stroke="#0f172a" stroke-width="1.3"/>`;
-        svgContent += `<circle cx="${sx+6}" cy="${sy+19}" r="3.2" fill="none" stroke="#0f172a" stroke-width="1.3"/>`;
-      }
+    // K-web around mid nodes M1..M(n-1)
+    for (let i = 1; i < n; i++) {
+      const mId = midStart + (i - 1);
+      const topId = topStart + i;
+      const botId = i + 1;
+      elems.push({ ni: mId, nj: topId });     // M-T vertical upper
+      elems.push({ ni: mId, nj: botId });     // M-B vertical lower
+      elems.push({ ni: mId, nj: topId - 1 }); // M to T(i-1)
+      elems.push({ ni: mId, nj: topId + 1 }); // M to T(i+1)
+      elems.push({ ni: mId, nj: botId - 1 }); // M to B(i-1)
+      elems.push({ ni: mId, nj: botId + 1 }); // M to B(i+1)
     }
-
-    svgContent += `<circle cx="${sx}" cy="${sy}" r="4" fill="#0b1d3a"/>`;
-    svgContent += `<text x="${sx+6}" y="${sy-5}" font-size="10" font-weight="bold" fill="#0b1d3a">${id}</text>`;
-  });
-
-  // Red Load Arrow always visible inside canvas
-  if (loadNode && nodes[loadNode]) {
-    const [lx, ly] = nodes[loadNode];
-    const sx = toSvgX(lx), sy = toSvgY(ly);
-
-    const rad = angDeg * Math.PI / 180;
-    // 90 deg = downward in SVG (+y)
-    const dirX = Math.cos(rad);
-    const dirY = Math.sin(rad);
-    const arrowLen = 48;
-
-    const tailX = sx - dirX * arrowLen;
-    const tailY = sy - dirY * arrowLen;
-
-    // Clamp label position inside canvas
-    const labelX = Math.max(95, Math.min(500, tailX - dirX * 8));
-    const labelY = Math.max(18, Math.min(278, tailY - dirY * 4));
-
-    const px = -dirY, py = dirX;
-    const h1x = sx - dirX * 9 + px * 4.5;
-    const h1y = sy - dirY * 9 + py * 4.5;
-    const h2x = sx - dirX * 9 - px * 4.5;
-    const h2y = sy - dirY * 9 - py * 4.5;
-
-    svgContent += `
-      <line x1="${tailX}" y1="${tailY}" x2="${sx}" y2="${sy}" stroke="#dc2626" stroke-width="3"/>
-      <polygon points="${sx},${sy} ${h1x},${h1y} ${h2x},${h2y}" fill="#dc2626"/>
-      <text x="${labelX}" y="${labelY}" font-size="12" font-weight="bold" fill="#dc2626">P (${P} kN)</text>
-    `;
-  }
-
-  svg.innerHTML = svgContent;
-}
-
-function gaussSolve(A, b) {
-  const n = b.length;
-  let M = A.map((row, i) => [...row, b[i]]);
-  for (let i = 0; i < n; i++) {
-    let max = i;
-    for (let r = i + 1; r < n; r++)
-      if (Math.abs(M[r][i]) > Math.abs(M[max][i])) max = r;
-    if (Math.abs(M[max][i]) < 1e-12) throw new Error("Singular / unstable truss geometry");
-    [M[i], M[max]] = [M[max], M[i]];
-    for (let r = i + 1; r < n; r++) {
-      const f = M[r][i] / M[i][i];
-      for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c];
+    if (n === 4) {
+      // Match exact 24 members of 4-panel K-truss screenshot:
+      elems.length = 0;
+      // Bottom: 4
+      elems.push({ni:1,nj:2},{ni:2,nj:3},{ni:3,nj:4},{ni:4,nj:5});
+      // Top: 4
+      elems.push({ni:6,nj:7},{ni:7,nj:8},{ni:8,nj:9},{ni:9,nj:10});
+      // End verticals T0-B0, T4-B4: 2
+      elems.push({ni:6,nj:1},{ni:10,nj:5});
+      // Mid nodes M1=11, M2=12, M3=13
+      // Verticals M1-T1(7), M1-B1(2), M2-T2(8), M2-B2(3), M3-T3(9), M3-B3(4): 6
+      elems.push({ni:11,nj:7},{ni:11,nj:2});
+      elems.push({ni:12,nj:8},{ni:12,nj:3});
+      elems.push({ni:13,nj:9},{ni:13,nj:4});
+      // Diagonals forming K pattern in each panel: 8
+      elems.push({ni:6,nj:11},{ni:11,nj:8});
+      elems.push({ni:7,nj:12},{ni:12,nj:9});
+      elems.push({ni:2,nj:11},{ni:11,nj:3});
+      elems.push({ni:3,nj:13},{ni:13,nj:4});
+      // Wait count: 4+4+2+6+8=24 exact!
+      redundantPills = ["B1-B2","T1-T2","B2-B3","T2-T3","B1-M1","M1-T1","B3-M3","M3-T3","M2-T1","M2-B1","M2-T3","M2-B3"];
+      isIndeterminate = true;
     }
-  }
-  let x = Array(n).fill(0);
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = M[i][n];
-    for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
-    x[i] = sum / M[i][i];
-  }
-  return x;
-}
+    supports[1] = { type: "pin", fixX: true, fixY: true };
+    supports[n + 1] = { type: "roller", fixX: false, fixY: true };
+    loadNode = Math.floor(n / 2) + 1;
 
-function runAll() {
-  try {
-    const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 4);
-    const span = getNum("span", 12);
-    const height = getNum("height", 3);
-    const P = getNum("loadP", 10);
-    const angDeg = getNum("loadAngle", 90);
-    const EGPa = getNum("modE", 200);
-    const Amm2 = getNum("areaA", 100);
-
-    const model = buildTrussModel(currentTemplate, panels, span, height);
-    drawTruss(model, P, angDeg);
-
-    // Solve stiffness
-    const E = EGPa * 1e9;
-    const A = Amm2 * 1e-6;
-    const rad = angDeg * Math.PI / 180;
-    const Fx = P * 1000 * Math.cos(rad);
-    const Fy = -P * 1000 * Math.sin(rad);
-
-    const nodeIds = Object.keys(model.nodes).map(Number).sort((a,b)=>a-b);
-    const idx = {};
-    nodeIds.forEach((id, i) => idx[id] = i);
-    const ndof = 2 * nodeIds.length;
-
-    let K = Array.from({length: ndof}, () => Array(ndof).fill(0));
-    let F = Array(ndof).fill(0);
-
-    if (model.loadNode && idx[model.loadNode] !== undefined) {
-      F[2*idx[model.loadNode]] += Fx;
-      F[2*idx[model.loadNode]+1] += Fy;
-    }
-
-    model.elems.forEach(([ni, nj]) => {
-      const [xi, yi] = model.nodes[ni], [xj, yj] = model.nodes[nj];
-      const dx = xj - xi, dy = yj - yi;
-      const len = Math.hypot(dx, dy);
-      if (len < 1e-9) return;
-      const c = dx / len, s = dy / len;
-      const k = E * A / len;
-      const ke = [
-        [ c*c,  c*s, -c*c, -c*s],
-        [ c*s,  s*s, -c*s, -s*s],
-        [-c*c, -c*s,  c*c,  c*s],
-        [-c*s, -s*s,  c*s,  s*s]
-      ];
-      const dofs = [2*idx[ni], 2*idx[ni]+1, 2*idx[nj], 2*idx[nj]+1];
-      for (let i=0; i<4; i++)
-        for (let j=0; j<4; j++)
-          K[dofs[i]][dofs[j]] += k * ke[i][j];
-    });
-
-    let fixed = new Set();
-    Object.keys(model.supports).forEach(idStr => {
-      const id = parseInt(idStr);
-      const [fx, fy] = model.supports[id];
-      if (fx) fixed.add(2*idx[id]);
-      if (fy) fixed.add(2*idx[id]+1);
-    });
-
-    const free = [];
-    for (let d=0; d<ndof; d++) if (!fixed.has(d)) free.push(d);
-
-    const Kff = free.map(i => free.map(j => K[i][j]));
-    const Ff  = free.map(i => F[i]);
-    const uf  = gaussSolve(Kff, Ff);
-
-    let u = Array(ndof).fill(0);
-    free.forEach((d, i) => u[d] = uf[i]);
-
-    let R = Array(ndof).fill(0);
-    for (let i=0; i<ndof; i++) {
-      let sum = 0;
-      for (let j=0; j<ndof; j++) sum += K[i][j] * u[j];
-      R[i] = sum - F[i];
-    }
-
-    // Update reaction cards
-    const supIds = Object.keys(model.supports).map(Number).sort((a,b)=>a-b);
-    const s1 = supIds[0], s2 = supIds[1] || supIds[0];
-    document.getElementById("resRx").textContent = `${(R[2*idx[s1]]/1000).toFixed(2)} kN`;
-    document.getElementById("resRy").textContent = `${(R[2*idx[s1]+1]/1000).toFixed(2)} kN`;
-    document.getElementById("resR3").textContent = `${(R[2*idx[s2]+1]/1000).toFixed(2)} kN`;
-
-    // Member table
-    let html = `<table class="member-table">
-      <tr><th>Member</th><th>Length (m)</th><th>Axial Force (kN)</th><th>State</th><th>Stress (MPa)</th></tr>`;
-    model.elems.forEach(([ni, nj]) => {
-      const [xi, yi] = model.nodes[ni], [xj, yj] = model.nodes[nj];
-      const dx = xj - xi, dy = yj - yi;
-      const len = Math.hypot(dx, dy);
-      const c = dx / len, s = dy / len;
-      const du = [
-        u[2*idx[nj]]   - u[2*idx[ni]],
-        u[2*idx[nj]+1] - u[2*idx[ni]+1]
-      ];
-      const axialN = (E * A / len) * (c*du[0] + s*du[1]);
-      const axialkN = axialN / 1000;
-      const stressMPa = (axialN / A) / 1e6;
-      const state = axialkN > 1e-5 ? "TENSION" : axialkN < -1e-5 ? "COMPRESSION" : "ZERO";
-      html += `<tr>
-        <td>${ni}-${nj}</td>
-        <td>${len.toFixed(3)}</td>
-        <td>${axialkN.toFixed(2)}</td>
-        <td>${state}</td>
-        <td>${stressMPa.toFixed(4)}</td>
-      </tr>`;
-    });
-    html += `</table>`;
-    document.getElementById("memberTableWrap").innerHTML = html;
-
-    // Steps box
-    const fCount = model.elems.length;
-    document.getElementById("stepList").innerHTML = `
-      <li>Template: <strong>${currentTemplate.toUpperCase()}</strong> | Panels = ${panels}, Span = ${span} m, Height = ${height} m</li>
-      <li>Angle conversion: ${angDeg}° × (π / 180) = ${rad.toFixed(4)} rad</li>
-      <li>Applied load at Node ${model.loadNode}: P<sub>x</sub> = ${P} cos(${angDeg}°) = ${(Fx/1000).toFixed(2)} kN; P<sub>y</sub> = -${P} sin(${angDeg}°) = ${(Fy/1000).toFixed(2)} kN</li>
-      <li>Total nodes: ${nodeIds.length}, Total members: ${fCount}, DOFs: ${ndof}</li>
-      <li>Support Reactions: R<sub>1x</sub> = ${(R[2*idx[s1]]/1000).toFixed(2)} kN, R<sub>1y</sub> = ${(R[2*idx[s1]+1]/1000).toFixed(2)} kN, R<sub>2y</sub> = ${(R[2*idx[s2]+1]/1000).toFixed(2)} kN</li>
-    `;
-
-  } catch (err) {
-    document.getElementById("stepList").innerHTML = `<li style="color:red;">Error: ${err.message}</li>`;
-  }
-}
-
-function onTemplateChange() { runAll(); }
-function onInputChange() { runAll(); }
-
-window.onload = runAll;
-</script>
-</body>
-</html>
+  } else if (type === "pratt_roof") {
+    // Exact Pratt roof: 8 joints, 13 members, apex at center top
+    for
