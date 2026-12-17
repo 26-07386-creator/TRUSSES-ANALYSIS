@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2D Truss Analysis Calculator</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f9; color: #222; }
+  h1, h2 { color: #1a3d6d; }
+  .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  textarea { width: 100%; height: 120px; font-family: monospace; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
+  button { background: #1a3d6d; color: #fff; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-size: 15px; margin-right: 8px; }
+  button:hover { background: #2b5a9e; }
+  pre { background: #111; color: #0f0; padding: 15px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; }
+  .row { display: flex; gap: 15px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 280px; }
+  label { display: block; font-weight: bold; margin-top: 10px; }
+  small { color: #555; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>2D Truss Analysis Calculator</h1>
+  <p>Direct Stiffness Method (Pin/Roller Supports, Nodal Loads)</p>
+
+  <div class="row">
+    <div class="col">
+      <label>Nodes (id, x, y) — one per line</label>
+      <small>Example: 1, 0, 0</small>
+      <textarea id="nodesInput">
+1, 0, 0
+2, 2, 0
+3, 4, 0
+4, 2, 2
+      </textarea>
+
+      <label>Elements (node_i, node_j, E, A) — one per line</label>
+      <small>E in Pa, A in m². Example: 1, 2, 200e9, 1e-4</small>
+      <textarea id="elementsInput">
+1, 2, 200e9, 1e-4
+2, 3, 200e9, 1e-4
+1, 4, 200e9, 1e-4
+4, 2, 200e9, 1e-4
+4, 3, 200e9, 1e-4
+      </textarea>
+    </div>
+
+    <div class="col">
+      <label>Supports (node_id, fix_x, fix_y) — 1=true, 0=false</label>
+      <small>Example: 1, 1, 1 (pinned) | 3, 0, 1 (roller)</small>
+      <textarea id="supportsInput">
+1, 1, 1
+3, 0, 1
+      </textarea>
+
+      <label>Loads (node_id, Fx, Fy) — in Newtons</label>
+      <small>Example: 4, 0, -10000</small>
+      <textarea id="loadsInput">
+4, 0, -10000
+      </textarea>
+    </div>
+  </div>
+
+  <br>
+  <button onclick="runAnalysis()">▶ Run Truss Analysis</button>
+  <button onclick="loadExample()">Reset Example</button>
+
+  <h2>Results</h2>
+  <pre id="output">Click "Run Truss Analysis" to see results...</pre>
+</div>
+
+<script>
+function parseLines(text) {
+  return text.trim().split("\n").map(line => line.split(",").map(s => s.trim())).filter(r => r.length > 0 && r[0] !== "");
+}
+
+function runAnalysis() {
+  try {
+    const nodeRows = parseLines(document.getElementById("nodesInput").value);
+    const elemRows = parseLines(document.getElementById("elementsInput").value);
+    const supRows  = parseLines(document.getElementById("supportsInput").value);
+    const loadRows = parseLines(document.getElementById("loadsInput").value);
+
+    const nodes = {};
+    const nodeOrder = [];
+    nodeRows.forEach(r => {
+      const id = parseInt(r[0]);
+      nodes[id] = [parseFloat(r[1]), parseFloat(r[2])];
+      nodeOrder.push(id);
+    });
+
+    const idx = {};
+    nodeOrder.forEach((id, i) => idx[id] = i);
+    const n = nodeOrder.length;
+    const ndof = 2 * n;
+
+    // Initialize K and F
+    let K = Array.from({length: ndof}, () => Array(ndof).fill(0));
+    let F = Array(ndof).fill(0);
+
+    // Assemble K
+    elemRows.forEach(r => {
+      const ni = parseInt(r[0]), nj = parseInt(r[1]);
+      const E = parseFloat(r[2]), A = parseFloat(r[3]);
+      const [xi, yi] = nodes[ni], [xj, yj] = nodes[nj];
+      const dx = xj - xi, dy = yj - yi;
+      const L = Math.hypot(dx, dy);
+      const c = dx / L, s = dy / L;
+      const k = (E * A / L);
+      const ke = [
+        [ c*c,  c*s, -c*c, -c*s],
+        [ c*s,  s*s, -c*s, -s*s],
+        [-c*c, -c*s,  c*c,  c*s],
+        [-c*s, -s*s,  c*s,  s*s]
+      ];
+      const dofs = [2*idx[ni], 2*idx[ni]+1, 2*idx[nj], 2*idx[nj]+1];
+      for (let i=0; i<4; i++)
+        for (let j=0; j<4; j++)
+          K[dofs[i]][dofs[j]] += k * ke[i][j];
+    });
+
+    // Assemble F
+    loadRows.forEach(r => {
+      const nid = parseInt(r[0]);
+      F[2*idx[nid]]   += parseFloat(r[1]);
+      F[2*idx[nid]+1] += parseFloat(r[2]);
+    });
+
+    // Supports
+    let fixed = new Set();
+    supRows.forEach(r => {
+      const nid = parseInt(r[0]);
+      if (parseInt(r[1]) === 1) fixed.add(2*idx[nid]);
+      if (parseInt(r[2]) === 1) fixed.add(2*idx[nid]+1);
+    });
+
+    const free = [];
+    for (let d=0; d<ndof; d++) if (!fixed.has(d)) free.push(d);
+
+    // Solve reduced system Kff * uf = Ff
+    const Kff = free.map(i => free.map(j => K[i][j]));
+    const Ff  = free.map(i => F[i]);
+    const uf  = gaussSolve(Kff, Ff);
+
+    let u = Array(ndof).fill(0);
+    free.forEach((d, i) => u[d] = uf[i]);
+
+    // Reactions R = K*u - F
+    let R = Array(ndof).fill(0);
+    for (let i=0; i<ndof; i++) {
+      let sum = 0;
+      for (let j=0; j<ndof; j++) sum += K[i][j] * u[j];
+      R[i] = sum - F[i];
+    }
+
+    // Output
+    let out = "=".repeat(60) + "\n";
+    out += "NODAL DISPLACEMENTS\n";
+    nodeOrder.forEach(id => {
+      out += `  Node ${id}: ux = ${u[2*idx[id]].toExponential(4)}, uy = ${u[2*idx[id]+1].toExponential(4)}\n`;
+    });
+    out += "-".repeat(60) + "\n";
+    out += "SUPPORT REACTIONS\n";
+    supRows.forEach(r => {
+      const id = parseInt(r[0]);
+      out += `  Node ${id}: Rx = ${R[2*idx[id]].toExponential(4)}, Ry = ${R[2*idx[id]+1].toExponential(4)}\n`;
+    });
+    out += "-".repeat(60) + "\n";
+    out += "MEMBER AXIAL FORCES (+ tension, - compression)\n";
+    elemRows.forEach(r => {
+      const ni = parseInt(r[0]), nj = parseInt(r[1]);
+      const E = parseFloat(r[2]), A = parseFloat(r[3]);
+      const [xi, yi] = nodes[ni], [xj, yj] = nodes[nj];
+      const dx = xj - xi, dy = yj - yi;
+      const L = Math.hypot(dx, dy);
+      const c = dx / L, s = dy / L;
+      const du = [
+        u[2*idx[nj]]   - u[2*idx[ni]],
+        u[2*idx[nj]+1] - u[2*idx[ni]+1]
+      ];
+      const axial = (E * A / L) * (c*du[0] + s*du[1]);
+      const stress = axial / A;
+      const state = axial > 0 ? "TENSION" : axial < 0 ? "COMPRESSION" : "ZERO";
+      out += `  ${ni}-${nj}:  N = ${axial.toExponential(4)}  (${state}),  sigma = ${stress.toExponential(4)},  L = ${L.toFixed(4)}\n`;
+    });
+    out += "=".repeat(60);
+    document.getElementById("output").textContent = out;
+  } catch (err) {
+    document.getElementById("output").textContent = "ERROR: " + err.message;
+  }
+}
+
+// Gaussian elimination solver
+function gaussSolve(A, b) {
+  const n = b.length;
+  let M = A.map((row, i) => [...row, b[i]]);
+  for (let i=0; i<n; i++) {
+    // Pivot
+    let max = i;
+    for (let r=i+1; r<n; r++) if (Math.abs(M[r][i]) > Math.abs(M[max][i])) max = r;
+    if (Math.abs(M[max][i]) < 1e-12) throw new Error("Singular stiffness matrix (unstable truss)");
+    [M[i], M[max]] = [M[max], M[i]];
+    for (let r=i+1; r<n; r++) {
+      const f = M[r][i] / M[i][i];
+      for (let c=i; c<=n; c++) M[r][c] -= f * M[i][c];
+    }
+  }
+  let x = Array(n).fill(0);
+  for (let i=n-1; i>=0; i--) {
+    let sum = M[i][n];
+    for (let j=i+1; j<n; j++) sum -= M[i][j] * x[j];
+    x[i] = sum / M[i][i];
+  }
+  return x;
+}
+
+function loadExample() {
+  document.getElementById("nodesInput").value = `1, 0, 0
+2, 2, 0
+3, 4, 0
+4, 2, 2`;
+  document.getElementById("elementsInput").value = `1, 2, 200e9, 1e-4
+2, 3, 200e9, 1e-4
+1, 4, 200e9, 1e-4
+4, 2, 200e9, 1e-4
+4, 3, 200e9, 1e-4`;
+  document.getElementById("supportsInput").value = `1, 1, 1
+3, 0, 1`;
+  document.getElementById("loadsInput").value = `4, 0, -10000`;
+  document.getElementById("output").textContent = "Example reset. Click Run Truss Analysis.";
+}
+</script>
+</body>
+</html>
