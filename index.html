@@ -199,7 +199,7 @@
         <div class="inputs-grid">
           <div class="input-group">
             <label>Applied Load P (kN)</label>
-            <input type="number" id="loadP" value="5" step="any" oninput="onInputChange()">
+            <input type="number" id="loadP" value="10" step="any" oninput="onInputChange()">
           </div>
           <div class="input-group">
             <label>Load Angle from Horizontal (deg)</label>
@@ -274,47 +274,56 @@
 
 <script>
 function getInputs() {
+  // Safe parse: keep default fallback kung blangko habang nagta-type
+  const rawP = parseFloat(document.getElementById("loadP").value);
   return {
-    P: parseFloat(document.getElementById("loadP").value) || 0,
-    angDeg: parseFloat(document.getElementById("loadAngle").value) || 0,
-    L: parseFloat(document.getElementById("panelL").value) || 1,
-    H: parseFloat(document.getElementById("heightH").value) || 1,
-    EGPa: parseFloat(document.getElementById("modE").value) || 200,
-    Amm2: parseFloat(document.getElementById("areaA").value) || 100
+    P: isNaN(rawP) ? 0 : rawP,
+    angDeg: isNaN(parseFloat(document.getElementById("loadAngle").value)) ? 90 : parseFloat(document.getElementById("loadAngle").value),
+    L: isNaN(parseFloat(document.getElementById("panelL").value)) ? 5 : Math.max(0.1, parseFloat(document.getElementById("panelL").value)),
+    H: isNaN(parseFloat(document.getElementById("heightH").value)) ? 5 : Math.max(0.1, parseFloat(document.getElementById("heightH").value)),
+    EGPa: isNaN(parseFloat(document.getElementById("modE").value)) ? 200 : parseFloat(document.getElementById("modE").value),
+    Amm2: isNaN(parseFloat(document.getElementById("areaA").value)) ? 100 : parseFloat(document.getElementById("areaA").value)
   };
 }
 
-// Dynamic SVG Drawing
+// 90 deg = DOWNWARD (-y)
+function getForceVector(P, angDeg) {
+  const rad = angDeg * Math.PI / 180;
+  // Standard math: 0=+x, 90=+y. Para maging 90=downward (-y):
+  const Fx = P * Math.cos(rad);
+  const Fy = -P * Math.sin(rad); // 90 deg -> -P (downward)
+  return { Fx, Fy, rad };
+}
+
 function drawTruss() {
   const { P, angDeg, L, H } = getInputs();
   const svg = document.getElementById("trussSvg");
 
-  // Drawing area bounds
   const xMin = 70, xMax = 410, yBase = 190, yTopMax = 55;
-  // Scale based on actual total span (2L) and H
   const span = 2 * L;
   const scaleX = (xMax - xMin) / span;
   const scaleY = (yBase - yTopMax) / Math.max(H, 1);
 
-  // Node coordinates
   const x1 = xMin;
   const x2 = xMin + L * scaleX;
   const x3 = xMin + 2 * L * scaleX;
   const x4 = x2;
   const y4 = yBase - H * scaleY;
 
-  // Load arrow vector
+  // Force direction vector (unit) in SVG coordinates (+x right, +y DOWN sa SVG!)
+  // Sa math: Fx right, Fy upward. Sa SVG: y increases DOWNWARD.
+  // Kaya math Fy positive up -> SVG y decreases.
   const rad = angDeg * Math.PI / 180;
-  const arrowLen = 52;
-  // Arrow points FROM tip TO node (force applied at node)
-  const dxArrow = -Math.cos(rad) * arrowLen;
-  const dyArrow =  Math.sin(rad) * arrowLen;
-  const tipX = x4 + dxArrow;
-  const tipY = y4 + dyArrow;
+  const dirX = Math.cos(rad);        // +x right
+  const dirY = Math.sin(rad);        // 90 deg -> +1 (downward sa SVG!)
 
-  // Perpendicular offsets for arrowhead
-  const ux = (x4 - tipX) / arrowLen;
-  const uy = (y4 - tipY) / arrowLen;
+  const arrowLen = 52;
+  // Tail ng arrow (simula), tip ay nasa node (kung saan naka-apply ang force)
+  const tailX = x4 - dirX * arrowLen;
+  const tailY = y4 - dirY * arrowLen;
+
+  // Arrowhead at node
+  const ux = dirX, uy = dirY;
   const px = -uy, py = ux;
   const headLen = 10, headW = 5;
   const h1x = x4 - ux * headLen + px * headW;
@@ -322,10 +331,9 @@ function drawTruss() {
   const h2x = x4 - ux * headLen - px * headW;
   const h2y = y4 - uy * headLen - py * headW;
 
-  // Label position near arrow tail
-  const labelX = tipX + (-Math.cos(rad)) * 8;
-  const labelY = tipY + (Math.sin(rad)) * 8 - 4;
-
+  // Label offset from tail
+  const labelX = tailX - dirX * 12 + (dirX > 0.7 ? 0 : -5);
+  const labelY = tailY - dirY * 6;
   const PText = `P (${P} kN)`;
 
   svg.innerHTML = `
@@ -355,7 +363,7 @@ function drawTruss() {
     <text x="${x3-24}" y="${yBase+40}" font-size="10" fill="#0f172a" font-weight="bold">Roller 3</text>
 
     <!-- Dynamic Red Load Arrow -->
-    <line x1="${tipX}" y1="${tipY}" x2="${x4}" y2="${y4}" stroke="#dc2626" stroke-width="3"/>
+    <line x1="${tailX}" y1="${tailY}" x2="${x4}" y2="${y4}" stroke="#dc2626" stroke-width="3"/>
     <polygon points="${x4},${y4} ${h1x},${h1y} ${h2x},${h2y}" fill="#dc2626"/>
     <text x="${labelX}" y="${labelY}" font-size="12" fill="#dc2626" font-weight="bold">${PText}</text>
 
@@ -410,9 +418,9 @@ function solveTruss() {
 
     const E = EGPa * 1e9;
     const A = Amm2 * 1e-6;
-    const angRad = angDeg * Math.PI / 180;
-    const Px = P * 1000 * Math.cos(angRad);
-    const Py = P * 1000 * Math.sin(angRad);
+    const { Fx, Fy } = getForceVector(P, angDeg);
+    const Px = Fx * 1000;
+    const Py = Fy * 1000;
 
     const nodes = {
       1: [0, 0],
@@ -507,9 +515,10 @@ function solveTruss() {
     const f24 = forcesList.find(f => (f.ni===2 && f.nj===4) || (f.ni===4 && f.nj===2));
     const f43 = forcesList.find(f => (f.ni===4 && f.nj===3) || (f.ni===3 && f.nj===4));
 
+    const rad = angDeg * Math.PI / 180;
     document.getElementById("stepList").innerHTML = `
-      <li>Angle conversion: ${angDeg.toFixed(1)}° × (π / 180) = ${angRad.toFixed(4)} rad</li>
-      <li>Force components at Node 4: P<sub>x</sub> = ${P} cos(${angDeg}°) = ${(Px/1000).toFixed(2)} kN; P<sub>y</sub> = ${P} sin(${angDeg}°) = ${(Py/1000).toFixed(2)} kN</li>
+      <li>Angle conversion: ${angDeg.toFixed(1)}° × (π / 180) = ${rad.toFixed(4)} rad</li>
+      <li>Force components at Node 4: P<sub>x</sub> = ${P} cos(${angDeg}°) = ${(Px/1000).toFixed(2)} kN; P<sub>y</sub> = -${P} sin(${angDeg}°) = ${(Py/1000).toFixed(2)} kN (downward)</li>
       <li>Global moment about Pin 1 (ΣM<sub>1</sub> = 0): R<sub>3y</sub>(${2*L} m) + P<sub>y</sub>(${L} m) = 0 ⇒ R<sub>3y</sub> = ${Ry3.toFixed(2)} kN</li>
       <li>Vertical equilibrium (ΣF<sub>y</sub> = 0): R<sub>1y</sub> + R<sub>3y</sub> + P<sub>y</sub> = 0 ⇒ R<sub>1y</sub> = ${Ry1.toFixed(2)} kN</li>
       <li>Horizontal equilibrium (ΣF<sub>x</sub> = 0): R<sub>1x</sub> + P<sub>x</sub> = 0 ⇒ R<sub>1x</sub> = ${Rx1.toFixed(2)} kN</li>
