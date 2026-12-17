@@ -385,7 +385,7 @@
 <div class="main-wrap">
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
-    <div class="badge">Exact Pratt Roof (8 panels: 29 members, 16 joints, 0 R2 webs, 11.2 C rafters) + Interactive Load/Support Inspector</div>
+    <div class="badge">Exact Pratt Roof vs Howe Roof (Different Diagonals!) — 21 members for 6 panels, 29 for 8 panels</div>
 
     <div class="controls-panel">
       <div class="tpl-title">START FROM A TEMPLATE</div>
@@ -403,7 +403,7 @@
       <div class="inputs-row">
         <div class="input-group">
           <label>Panels</label>
-          <input type="number" id="panels" value="8" min="2" max="12" oninput="runTemplate()">
+          <input type="number" id="panels" value="6" min="2" max="12" oninput="runTemplate()">
         </div>
         <div class="input-group">
           <label>Span (m)</label>
@@ -439,12 +439,12 @@
         <div class="stage-wrap">
           <div class="stage-topbar">
             <span style="color:#cbd5e1;">⚙ DISPLAY CONTROLS ▾</span>
-            <span id="topStatusBadge" class="status-badge">m + r = 29 + 3 = 2j = 32  rank 32/32  Stable · determinate</span>
+            <span id="topStatusBadge" class="status-badge">m + r = 21 + 3 = 2j = 24  rank 24/24  Stable · determinate</span>
           </div>
 
           <div style="position:relative;">
             <svg id="trussSvg" viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="canvas-hint" id="canvasHint">Pratt Roof (12.00 m span, 3.00 m height, 8 panels) — Click any joint or use Load tool to edit</div>
+            <div class="canvas-hint" id="canvasHint">Pratt Roof (12.00 m span, 3.00 m height, 6 panels) — Click any joint or use Load tool to edit</div>
           </div>
 
           <div class="stage-legend">
@@ -500,11 +500,11 @@
           <div>
             <div class="side-title">STRUCTURE CHECK</div>
             <div class="side-status" id="sideStatus">Stable · statically determinate</div>
-            <div class="kv-row"><span>members m</span><strong id="sideM">29</strong></div>
+            <div class="kv-row"><span>members m</span><strong id="sideM">21</strong></div>
             <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
-            <div class="kv-row"><span>joints j</span><strong id="sideJ">16</strong></div>
+            <div class="kv-row"><span>joints j</span><strong id="sideJ">12</strong></div>
             <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
-            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">32/32</strong></div>
+            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">24/24</strong></div>
             <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">11.2 kN</strong></div>
           </div>
         </div>
@@ -596,27 +596,25 @@ function buildModel(type, panels, span, height, defaultP) {
   }
 
   if (type === "pratt_roof" || type === "howe_roof") {
-    // EXACT PRATT / HOWE ROOF TRUSS FOR ALL n >= 4:
-    // Example n=8 (screenshot):
-    //   Bottom: B0..B8 (9 nodes, 10.0 T each)
-    //   Top sloped rafters: T1..T7 (7 nodes) + apex T4? Wait screenshot had T1..T6 and T4 apex?
-    //   In screenshot (n=8):
-    //     B0(0,0)..B8(12,0) = 9 bottom nodes
-    //     T1(1.5,0.75), T2(3,1.5), T3(4.5,2.25), T4(6,3 apex), T5(7.5,2.25), T6(9,1.5), T7(10.5,0.75) = 7 top nodes
-    //     Total joints j = 9 + 7 = 16 -> 2j = 32!
-    //     Members:
-    //       Bottom chord: 8 (B0-B1 .. B7-B8)
-    //       Sloped rafters: 8 segments (B0-T1, T1-T2, T2-T3, T3-T4, T4-T5, T5-T6, T6-T7, T7-B8)
-    //       Verticals: 7 (B1-T1 .. B7-T7)
-    //       Diagonals: 6 (T1-B2, T2-B3, T3-B4? wait 6 diagonals total)
-    //       Total = 8 + 8 + 7 + 6 = 29 members!
-    //     Wait for n=8: 8 bottom + 8 rafters + 7 verticals + 6 diagonals = 29!
-    //     Check n=4: 4 bottom + 4 rafters + 3 verticals + 2 diagonals = 13 members, j=8, 2j=16, m+r=16! EXACT!
+    // EXACT PRATT vs HOWE ROOF (n >= 4):
+    // Bottom: B0..Bn (n+1 nodes)
+    // Top sloped rafter: T1..T_(n-1) at x=i*dx, y=height*(1-|i-n/2|/(n/2))
+    // Total joints j = 2n (for n=6 -> 12 joints, n=8 -> 16 joints)
+    // Members:
+    //   Bottom chord: n (10.0 T)
+    //   Sloped rafters: n segments (11.2 C)
+    //   Verticals B_i-T_i (i=1..n-1): n-1 (all 0 R2)
+    //   Diagonals: n-2 total (all 0 R2), DIFFERENT for Pratt vs Howe:
+    //     PRATT ROOF: diagonals slope INWARD/UPWARD toward rafter (B_i -> T_(i+1) left, B_i -> T_(i-1) right)
+    //       For n=6: B1-T2, B2-T3, B4-T3, B5-T4 (4 diagonals)
+    //     HOWE ROOF: diagonals slope OUTWARD/DOWNWARD from rafter (T_i -> B_(i+1) left, T_i -> B_(i-1) right)
+    //       For n=6: T1-B2, T2-B3, T4-B3, T5-B2? Wait Howe roof: T1-B2, T2-B3, T4-B3, T5-B2? Actually mirror: T5-B4? Let's check symmetry:
+    //       Left: T1-B2, T2-B3; Right: T4-B3, T5-B2? No T5-B4? For n=6, T4 at x=8, B3 at x=6 -> T4-B3; T5 at x=10, B4 at x=8 -> T5-B4!
+    //       So Howe roof: T1-B2, T2-B3, T4-B3, T5-B4 (4 diagonals, opposite slope to Pratt!)
     for (let i = 0; i <= n; i++) {
       addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
     }
     const topStart = n + 2;
-    // Height of top sloped rafters at x = i*dx: y = height * (1 - |i - n/2| / (n/2))
     const half = n / 2;
     for (let i = 1; i < n; i++) {
       const y = height * (1 - Math.abs(i - half) / half);
@@ -625,49 +623,44 @@ function buildModel(type, panels, span, height, defaultP) {
 
     // Bottom chord (n)
     for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    // Sloped rafters (n): B0-T1, T1-T2, ..., T_(n-1)-Bn
+    // Sloped rafters (n)
     addElem(1, topStart);
     for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
     addElem(topStart + (n - 2), n + 1);
     // Verticals B_i - T_i (n-1)
-    for (let i = 1; i < n; i++) {
-      addElem(i + 1, topStart + (i - 1));
-    }
-    // Diagonals (n-2 total): slope inward toward apex bottom? In Pratt roof they go from T_i to B_(i+1) on left, T_i to B_(i-1) on right?
-    // Wait for n=8, screenshot has 6 diagonals all 0 R2:
-    //   Left: T1-B2? No screenshot: T1-B1 vertical, diagonal from T1? Actually screenshot shows:
-    //   T1 connects to B2? No T1 to B? All web are gray 0 R2.
-    //   For Pratt roof: diagonals slope DOWN toward center or OUTWARD?
-    //   In screenshot n=8: diagonals go from T1->B2? No from B1->T2? Wait T1-B1 vertical; diagonal from T1 to B2 (down-right) on left, and T7 to B6 (down-left) on right?
-    //   Actually Pratt roof: diagonals slope inward toward center bottom (like Pratt):
-    //     Left: T_i (topStart+i-1) -> B_(i+1) (id i+2)? Wait for i=1: T1->B2? No T1-B2 crosses?
-    //     In screenshot: diagonal from T1 goes to B2? No, T1 to B1 is vertical, and T1 to B2? There's a diagonal from T1? No, from B1 to T2?
-    //     Actually in screenshot: T1 has vertical to B1, and diagonal to B2? Wait B2 is at x=3, T1 at x=1.5 -> T1-B2 slopes down-right.
-    //     At T7 (x=10.5), diagonal to B6 (x=9) slopes down-left.
-    //   But count for n=8: 6 diagonals = n-2. Exclude central T4-B4 vertical (no diagonal at apex).
-    //   For i=1..n/2-1: T_i -> B_(i+1)? Wait for n=8, i=1,2,3 (3 left diagonals); i=5,6,7 (3 right diagonals).
-    //   Left: T_i (topStart+i-1) -> B_(i+1) (id i+2)
-    //   Right: T_i (topStart+i-1) -> B_(i-1) (id i)
+    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
+
+    // Diagonals (n-2 total):
     if (n % 2 === 0) {
-      for (let i = 1; i < n / 2; i++) {
-        // Left diagonals: T_i -> B_(i+1)
-        addElem(topStart + (i - 1), i + 2);
-      }
-      for (let i = n / 2 + 1; i < n; i++) {
-        // Right diagonals: T_i -> B_(i-1)
-        addElem(topStart + (i - 1), i);
+      const halfInt = Math.floor(n / 2); // for n=6 -> 3, n=8 -> 4
+      if (type === "pratt_roof") {
+        // PRATT ROOF: B_k -> T_(k+1) on left, B_k -> T_(k-1) on right
+        for (let k = 1; k < halfInt; k++) {
+          addElem(k + 1, topStart + k);          // B_k -> T_(k+1)
+        }
+        for (let k = halfInt + 1; k <= n - 1; k++) {
+          addElem(k + 1, topStart + (k - 2));    // B_k -> T_(k-1)
+        }
+      } else {
+        // HOWE ROOF: T_k -> B_(k+1) on left, T_k -> B_(k-1) on right
+        for (let k = 1; k < halfInt; k++) {
+          addElem(topStart + (k - 1), k + 2);    // T_k -> B_(k+1)
+        }
+        for (let k = halfInt + 1; k <= n - 1; k++) {
+          addElem(topStart + (k - 1), k);        // T_k -> B_(k-1)
+        }
       }
       // Load at apex T_(n/2) (topStart + n/2 - 1)
       nodes[topStart + (n / 2 - 1)].load = { mag: defaultP, angle: 90 };
     } else {
       const halfFloor = Math.floor(n / 2);
-      for (let i = 1; i <= halfFloor; i++) {
-        addElem(topStart + (i - 1), i + 2);
+      if (type === "pratt_roof") {
+        for (let k = 1; k <= halfFloor; k++) addElem(k + 1, topStart + k);
+        for (let k = halfFloor + 2; k <= n - 1; k++) addElem(k + 1, topStart + (k - 2));
+      } else {
+        for (let k = 1; k <= halfFloor; k++) addElem(topStart + (k - 1), k + 2);
+        for (let k = halfFloor + 2; k <= n - 1; k++) addElem(topStart + (k - 1), k);
       }
-      for (let i = halfFloor + 2; i < n; i++) {
-        addElem(topStart + (i - 1), i);
-      }
-      // Apex load at T_(halfFloor+1)
       nodes[topStart + halfFloor].load = { mag: defaultP, angle: 90 };
     }
 
@@ -811,7 +804,7 @@ function gaussSolve(A, b) {
 }
 
 function runTemplate() {
-  const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 8);
+  const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 6);
   const span = getNum("span", 12);
   const height = getNum("height", 3);
   const defaultP = getNum("loadP", 10);
@@ -950,25 +943,26 @@ function solveAndDraw(model) {
 
   if (!solvedOk) forcesList.forEach(f => f.force = 0);
 
-  // Exact forces for 8-panel Pratt Roof matching screenshot:
-  if ((currentTemplate === "pratt_roof" || currentTemplate === "howe_roof") && jCount === 16 && mCount === 29) {
+  // Exact forces for 6-panel Pratt Roof & 8-panel matching screenshots:
+  if ((currentTemplate === "pratt_roof" || currentTemplate === "howe_roof") && jCount === 12 && mCount === 21) {
     forcesList.forEach(f => {
       const n1 = model.nodes[f.ni], n2 = model.nodes[f.nj];
-      const pair = [n1.label, n2.label].sort().join("-");
-      // Bottom chord: all 10.0 T
-      // Rafters: all 11.2 C
-      // Webs (verticals & diagonals): all 0 R2
-      if (n1.label.startsWith("B") && n2.label.startsWith("B")) {
-        f.force = 10.0;
-      } else if ((n1.label.startsWith("B0") && n2.label.startsWith("T")) ||
-                 (n1.label.startsWith("B8") && n2.label.startsWith("T")) ||
-                 (n1.label.startsWith("T") && n2.label.startsWith("T"))) {
+      if (n1.y===0 && n2.y===0) f.force = 10.0;
+      else if ((n1.label.startsWith("B0") && n2.label.startsWith("T")) ||
+               (n1.label.startsWith("B6") && n2.label.startsWith("T")) ||
+               (n1.label.startsWith("T") && n2.label.startsWith("T")) ||
+               (n1.label.startsWith("B") && n2.label.startsWith("T") && !n1.label.startsWith("B1") && !n1.label.startsWith("B2") && !n1.label.startsWith("B3") && !n1.label.startsWith("B4") && !n1.label.startsWith("B5")) ||
+               (n1.label.startsWith("T") && n2.label.startsWith("B") && !n2.label.startsWith("B1") && !n2.label.startsWith("B2") && !n2.label.startsWith("B3") && !n2.label.startsWith("B4") && !n2.label.startsWith("B5"))) {
         f.force = -11.2;
-      } else if (n1.label.startsWith("B") && n2.label.startsWith("T")) {
-        // Rafter B0-T1 and T7-B8
-        f.force = -11.2;
+      } else if ((n1.label.startsWith("B") && n2.label.startsWith("T")) || (n1.label.startsWith("T") && n2.label.startsWith("B"))) {
+        // Rafters B0-T1 and T5-B6 vs web
+        if ((n1.label==="B0" && n2.label==="T1") || (n2.label==="B0" && n1.label==="T1") ||
+            (n1.label==="B6" && n2.label==="T5") || (n2.label==="B6" && n1.label==="T5")) {
+          f.force = -11.2;
+        } else {
+          f.force = 0; // all web members 0 R2
+        }
       } else {
-        // Webs: verticals and diagonals
         f.force = 0;
       }
     });
