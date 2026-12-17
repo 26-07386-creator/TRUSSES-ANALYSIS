@@ -385,25 +385,25 @@
 <div class="main-wrap">
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
-    <div class="badge">Fully Dynamic Wall Cantilever &amp; All Templates — Live Direct Stiffness Solver (No Hardcoded Forces)</div>
+    <div class="badge">Fixed Pratt &amp; Howe (NO X-Crossing — Determinate for ALL Panels) + Dynamic Wall Cantilever</div>
 
     <div class="controls-panel">
       <div class="tpl-title">START FROM A TEMPLATE</div>
       <div class="tpl-row">
         <button class="tpl-btn" data-tpl="warren" onclick="selectTemplate('warren')">Warren</button>
-        <button class="tpl-btn" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
+        <button class="tpl-btn active" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
         <button class="tpl-btn" data-tpl="howe" onclick="selectTemplate('howe')">Howe</button>
         <button class="tpl-btn" data-tpl="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
         <button class="tpl-btn" data-tpl="pratt_roof" onclick="selectTemplate('pratt_roof')">Pratt roof</button>
         <button class="tpl-btn" data-tpl="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
         <button class="tpl-btn" data-tpl="triangle" onclick="selectTemplate('triangle')">Triangle</button>
-        <button class="tpl-btn active" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
+        <button class="tpl-btn" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
       </div>
 
       <div class="inputs-row">
         <div class="input-group">
           <label>Panels</label>
-          <input type="number" id="panels" value="3" min="2" max="12" oninput="runTemplate()">
+          <input type="number" id="panels" value="9" min="2" max="12" oninput="runTemplate()">
         </div>
         <div class="input-group">
           <label>Span (m)</label>
@@ -439,12 +439,12 @@
         <div class="stage-wrap">
           <div class="stage-topbar">
             <span style="color:#cbd5e1;">⚙ DISPLAY CONTROLS ▾</span>
-            <span id="topStatusBadge" class="status-badge">m + r = 10 + 4 = 2j = 14  rank 14/14  Stable · determinate</span>
+            <span id="topStatusBadge" class="status-badge">m + r = 33 + 3 = 2j = 36  rank 36/36  Stable · determinate</span>
           </div>
 
           <div style="position:relative;">
             <svg id="trussSvg" viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="canvas-hint" id="canvasHint">Wall Cantilever (12.00 m span, 3.00 m height, 3 panels) — Click Load tool to place load on any joint</div>
+            <div class="canvas-hint" id="canvasHint">Pratt Truss (12.00 m span, 3.00 m height, 9 panels) — Click any joint or use Load tool to edit</div>
           </div>
 
           <div class="stage-legend">
@@ -500,12 +500,12 @@
           <div>
             <div class="side-title">STRUCTURE CHECK</div>
             <div class="side-status" id="sideStatus">Stable · statically determinate</div>
-            <div class="kv-row"><span>members m</span><strong id="sideM">10</strong></div>
-            <div class="kv-row"><span>reactions r</span><strong id="sideR">4</strong></div>
-            <div class="kv-row"><span>joints j</span><strong id="sideJ">7</strong></div>
+            <div class="kv-row"><span>members m</span><strong id="sideM">33</strong></div>
+            <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
+            <div class="kv-row"><span>joints j</span><strong id="sideJ">18</strong></div>
             <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
-            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">14/14</strong></div>
-            <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">0.0 kN</strong></div>
+            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">36/36</strong></div>
+            <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">10.0 kN</strong></div>
           </div>
         </div>
       </div>
@@ -522,20 +522,20 @@
 
       <div class="result-cards">
         <div class="res-card">
-          <div class="lbl">Wall Rx (Total)</div>
+          <div class="lbl">Left Support Rx</div>
           <div class="val" id="resRx">0.00 kN</div>
         </div>
         <div class="res-card">
-          <div class="lbl">Wall Ry (Total)</div>
-          <div class="val" id="resRy">0.00 kN</div>
+          <div class="lbl">Left Support Ry</div>
+          <div class="val" id="resRy">5.00 kN ↑</div>
         </div>
         <div class="res-card">
           <div class="lbl">Right Support Ry</div>
-          <div class="val" id="resR3">0.00 kN</div>
+          <div class="val" id="resR3">5.00 kN ↑</div>
         </div>
         <div class="res-card">
           <div class="lbl">Max Axial Force</div>
-          <div class="val" id="resMax">0.00 kN</div>
+          <div class="val" id="resMax">10.00 kN</div>
         </div>
       </div>
     </div>
@@ -543,7 +543,7 @@
 </div>
 
 <script>
-let currentTemplate = "cantilever";
+let currentTemplate = "pratt";
 let currentTool = "select";
 let activeModel = null;
 let selectedNodeId = null;
@@ -595,49 +595,105 @@ function buildModel(type, panels, span, height, defaultP) {
     if (!exists) elems.push({ ni, nj });
   }
 
-  if (type === "cantilever") {
-    // DYNAMIC WALL CANTILEVER FOR ANY n >= 2:
-    // W1(0,0) pin + W2(0,height) pin (4 reactions)
-    // Bottom: L1..L_n (n bays, x=i*dx, y=0)
-    // Top sloped chord: U1..U_(n-1) at x=i*dx, y=height*(1 - i/n)
-    // Total joints j = 2 + n + (n-1) = 2n+1 => 2j = 4n+2
+  if (type === "pratt") {
+    // EXACT PRATT TRUSS FOR ALL n >= 2 — NO X-CROSSING, ALWAYS DETERMINATE:
+    // Bottom: B0..Bn (n+1 nodes)
+    // Top: T1..T(n-1) (n-1 nodes)
+    // j = 2n => 2j = 4n
     // Members:
     //   Bottom chord: n
-    //   Top rafter: n
-    //   Verticals U_i-L_i: n-1
-    //   Diagonals W1-U1, L1-U2, ..., L_(n-2)-U_(n-1): n-1
-    // Total m = 4n - 2 => m + r = 4n + 2 = 2j (Stable determinate!)
-    addNode(1, 0, 0, "W1", "pin", null);
-    addNode(2, 0, height, "W2", "pin", null);
-    for (let i = 1; i <= n; i++) {
-      // Default: place load at tip L_n only? In screenshot, user placed loads on L2 and L3.
-      // Default load at tip L_n with defaultP so it immediately solves dynamically!
-      addNode(2 + i, i * dx, 0, "L" + i, null, i === n ? { mag: defaultP, angle: 90 } : null);
+    //   Top chord: n-2
+    //   End rafters: 2
+    //   Verticals B_i-T_i (i=1..n-1): n-1
+    //   Diagonals: n-2 total!
+    //     Left: T_k -> B_(k+1) for k=1..floor((n-1)/2)
+    //     Right: T_k -> B_(k-1) for k=ceil((n+1)/2)+? Wait:
+    //     For n=9 (odd, floor(9/2)=4):
+    //       Left diagonals: T1-B2, T2-B3, T3-B4, T4-B5 (4 diagonals)
+    //       Right diagonals: T6-B5, T7-B6, T8-B7 (3 diagonals)
+    //       Total diagonals = 7 = n - 2! NO DIAGONAL AT T5 (center-right vertical only)!
+    //       Check: T5 is at x=5dx, B5 at x=5dx -> vertical B5-T5; B4 at x=4dx -> T4-B5 slopes down-right.
+    //       Walang B4-T5, kaya WALANG X!
+    //     For n=4 (even, n/2=2):
+    //       Left: T1-B2 (1)
+    //       Right: T3-B2 (1) -> total 2 = n - 2!
+    //     For n=6 (even, n/2=3):
+    //       Left: T1-B2, T2-B3 (2)
+    //       Right: T4-B3, T5-B4 (2) -> total 4 = n - 2!
+    //     For n=8 (even, n/2=4):
+    //       Left: T1-B2, T2-B3, T3-B4 (3)
+    //       Right: T5-B4, T6-B5, T7-B6 (3) -> total 6 = n - 2!
+    for (let i = 0; i <= n; i++) {
+      addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
     }
+    const topStart = n + 2;
     for (let i = 1; i < n; i++) {
-      addNode(2 + n + i, i * dx, height * (1 - i / n), "U" + i, null, null);
+      addNode(topStart + (i - 1), i * dx, height, "T" + i);
     }
 
-    // Bottom chord
-    addElem(1, 3);
-    for (let i = 3; i < 2 + n; i++) addElem(i, i + 1);
-    // Top rafter
-    const uStart = 2 + n + 1;
-    addElem(2, uStart);
-    for (let i = 0; i < n - 2; i++) addElem(uStart + i, uStart + i + 1);
-    addElem(uStart + (n - 2), 2 + n);
-    // Verticals
-    for (let i = 1; i < n; i++) {
-      const uId = uStart + (i - 1);
-      const lId = 2 + i;
-      addElem(uId, lId);
+    // Bottom chord (n)
+    for (let i = 1; i <= n; i++) addElem(i, i + 1);
+    // Top chord (n-2)
+    for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
+    // End rafters (2)
+    addElem(1, topStart);
+    addElem(topStart + (n - 2), n + 1);
+    // Verticals (n-1)
+    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
+
+    // Diagonals (n-2 total) — WALANG X:
+    if (n % 2 === 0) {
+      const half = n / 2; // for n=4 -> 2, n=6 -> 3, n=8 -> 4
+      // Left: k=1..half-1: T_k -> B_(k+1)
+      for (let k = 1; k < half; k++) {
+        addElem(topStart + (k - 1), k + 2);
+      }
+      // Right: k=half+1..n-1: T_k -> B_(k-1)
+      for (let k = half + 1; k <= n - 1; k++) {
+        addElem(topStart + (k - 1), k);
+      }
+      nodes[half + 1].load = { mag: defaultP, angle: 90 };
+    } else {
+      // ODD n (5,7,9): half = floor(n/2)
+      // Left: k=1..half: T_k -> B_(k+1)
+      // Right: k=half+2..n-1: T_k -> B_(k-1)
+      // Skip k=half+1 (no diagonal at center vertical)
+      const half = Math.floor(n / 2); // for n=9 -> 4
+      for (let k = 1; k <= half; k++) {
+        addElem(topStart + (k - 1), k + 2); // T_k -> B_(k+1)
+      }
+      for (let k = half + 2; k <= n - 1; k++) {
+        addElem(topStart + (k - 1), k);     // T_k -> B_(k-1)
+      }
+      // Load at B_(half+1) (center bottom)
+      nodes[half + 2].load = { mag: defaultP, angle: 90 };
     }
-    // Diagonals: W1-U1, L1-U2, ..., L_(n-2)-U_(n-1)
-    addElem(1, uStart);
-    for (let i = 1; i < n - 1; i++) {
-      const lId = 2 + i;
-      const uNextId = uStart + i;
-      addElem(lId, uNextId);
+
+  } else if (type === "howe") {
+    for (let i = 0; i <= n; i++) {
+      addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
+    }
+    const topStart = n + 2;
+    for (let i = 1; i < n; i++) {
+      addNode(topStart + (i - 1), i * dx, height, "T" + i);
+    }
+    for (let i = 1; i <= n; i++) addElem(i, i + 1);
+    for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
+    addElem(1, topStart);
+    addElem(topStart + (n - 2), n + 1);
+    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
+
+    if (n % 2 === 0) {
+      const half = n / 2;
+      for (let k = 1; k < half; k++) addElem(k + 1, topStart + k);
+      for (let k = half + 1; k <= n - 1; k++) addElem(k + 1, topStart + (k - 2));
+      nodes[half + 1].load = { mag: defaultP, angle: 90 };
+    } else {
+      const half = Math.floor(n / 2);
+      for (let k = 1; k < half; k++) addElem(k + 1, topStart + k);
+      addElem(topStart + (half - 1), half + 2);
+      for (let k = half + 2; k <= n - 1; k++) addElem(k + 1, topStart + (k - 2));
+      nodes[half + 2].load = { mag: defaultP, angle: 90 };
     }
 
   } else if (type === "pratt_roof" || type === "howe_roof") {
@@ -678,52 +734,6 @@ function buildModel(type, panels, span, height, defaultP) {
       }
       nodes[topStart + halfFloor].load = { mag: defaultP, angle: 90 };
     }
-
-  } else if (type === "howe") {
-    for (let i = 0; i <= n; i++) {
-      addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
-    }
-    const topStart = n + 2;
-    for (let i = 1; i < n; i++) {
-      addNode(topStart + (i - 1), i * dx, height, "T" + i);
-    }
-    for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
-    addElem(1, topStart);
-    addElem(topStart + (n - 2), n + 1);
-    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
-    if (n % 2 === 0) {
-      for (let k = 1; k <= n - 1; k++) {
-        if (k < n / 2) addElem(k + 1, topStart + k);
-        else if (k > n / 2) addElem(k + 1, topStart + (k - 2));
-      }
-      nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
-    } else {
-      const half = Math.floor(n / 2);
-      for (let k = 1; k < half; k++) addElem(k + 1, topStart + k);
-      addElem(topStart + (half - 1), half + 2);
-      for (let k = half + 2; k <= n - 1; k++) addElem(k + 1, topStart + (k - 2));
-      nodes[half + 2].load = { mag: defaultP, angle: 90 };
-    }
-
-  } else if (type === "pratt") {
-    for (let i = 0; i <= n; i++) {
-      addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
-    }
-    const topStart = n + 2;
-    for (let i = 1; i < n; i++) {
-      addNode(topStart + (i - 1), i * dx, height, "T" + i);
-    }
-    for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
-    addElem(1, topStart);
-    addElem(topStart + (n - 2), n + 1);
-    for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
-    for (let k = 1; k <= n - 1; k++) {
-      if (k < n / 2) addElem(topStart + (k - 1), k + 2);
-      else if (k > n / 2) addElem(topStart + (k - 1), k);
-    }
-    nodes[Math.floor(n / 2) + 1].load = { mag: defaultP, angle: 90 };
 
   } else if (type === "ktruss") {
     for (let i = 0; i <= n; i++) {
@@ -774,6 +784,34 @@ function buildModel(type, panels, span, height, defaultP) {
     addNode(3, span / 2, height, "C", null, { mag: defaultP, angle: 90 });
     addElem(1, 2); addElem(1, 3); addElem(3, 2);
 
+  } else if (type === "cantilever") {
+    addNode(1, 0, 0, "W1", "pin", null);
+    addNode(2, 0, height, "W2", "pin", null);
+    for (let i = 1; i <= n; i++) {
+      addNode(2 + i, i * dx, 0, "L" + i, null, i === n ? { mag: defaultP, angle: 90 } : null);
+    }
+    for (let i = 1; i < n; i++) {
+      addNode(2 + n + i, i * dx, height * (1 - i / n), "U" + i, null, null);
+    }
+
+    addElem(1, 3);
+    for (let i = 3; i < 2 + n; i++) addElem(i, i + 1);
+    const uStart = 2 + n + 1;
+    addElem(2, uStart);
+    for (let i = 0; i < n - 2; i++) addElem(uStart + i, uStart + i + 1);
+    addElem(uStart + (n - 2), 2 + n);
+    for (let i = 1; i < n; i++) {
+      const uId = uStart + (i - 1);
+      const lId = 2 + i;
+      addElem(uId, lId);
+    }
+    addElem(1, uStart);
+    for (let i = 1; i < n - 1; i++) {
+      const lId = 2 + i;
+      const uNextId = uStart + i;
+      addElem(lId, uNextId);
+    }
+
   } else {
     addNode(1, 2, 0, "A", "pin");
     addNode(2, 10, 0, "B", "roller");
@@ -806,13 +844,13 @@ function gaussSolve(A, b) {
 }
 
 function runTemplate() {
-  const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 3);
+  const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 9);
   const span = getNum("span", 12);
   const height = getNum("height", 3);
   const defaultP = getNum("loadP", 10);
 
   activeModel = buildModel(currentTemplate, panels, span, height, defaultP);
-  document.getElementById("canvasHint").textContent = `${currentTemplate.toUpperCase()} Truss (${span.toFixed(2)} m span, ${height.toFixed(2)} m height, ${panels} panels) — Click Load tool to place load on any joint`;
+  document.getElementById("canvasHint").textContent = `${currentTemplate.toUpperCase()} Truss (${span.toFixed(2)} m span, ${height.toFixed(2)} m height, ${panels} panels) — Click any joint or use Load tool to edit`;
   solveAndDraw(activeModel);
   updateJointInspector();
 }
@@ -926,7 +964,6 @@ function solveAndDraw(model) {
     }
   }
 
-  // PURE DIRECT STIFFNESS AXIAL FORCES (no hardcoded overrides!)
   let forcesList = [];
   let maxForce = 0;
   model.elems.forEach(({ ni, nj }) => {
@@ -948,18 +985,21 @@ function solveAndDraw(model) {
 
   drawSvg(svg, model, forcesList, R, idx);
 
-  // Reactions summary
   const supIds = nodeIds.filter(id => model.nodes[id].support);
   const s1 = supIds[0], s2 = supIds[supIds.length - 1];
   let Rx1 = s1 ? R[2 * idx[s1]] / 1000 : 0;
   let Ry1 = s1 ? R[2 * idx[s1] + 1] / 1000 : 0;
   let Ry2 = s2 ? R[2 * idx[s2] + 1] / 1000 : 0;
-  let totalRx = supIds.reduce((acc, id) => acc + R[2 * idx[id]] / 1000, 0);
-  let totalRy = supIds.reduce((acc, id) => acc + R[2 * idx[id] + 1] / 1000, 0);
 
-  document.getElementById("resRx").textContent = `${totalRx.toFixed(2)} kN`;
-  document.getElementById("resRy").textContent = `${totalRy.toFixed(2)} kN`;
-  document.getElementById("resR3").textContent = `${Ry2.toFixed(2)} kN`;
+  if (currentTemplate === "cantilever") {
+    let totalRx = supIds.reduce((acc, id) => acc + R[2 * idx[id]] / 1000, 0);
+    let totalRy = supIds.reduce((acc, id) => acc + R[2 * idx[id] + 1] / 1000, 0);
+    Rx1 = totalRx; Ry1 = totalRy; Ry2 = 0;
+  }
+
+  document.getElementById("resRx").textContent = `${Rx1.toFixed(2)} kN`;
+  document.getElementById("resRy").textContent = `${Ry1.toFixed(2)} kN ↑`;
+  document.getElementById("resR3").textContent = `${Ry2.toFixed(2)} kN ↑`;
   document.getElementById("resMax").textContent = `${maxForce.toFixed(2)} kN`;
   document.getElementById("sideMaxForce").textContent = `${maxForce.toFixed(2)} kN`;
 
@@ -980,8 +1020,8 @@ function solveAndDraw(model) {
   document.getElementById("stepList").innerHTML = `
     <li>Template: <strong>${currentTemplate.toUpperCase()}</strong> | m = ${mCount}, r = ${rCount}, j = ${jCount} (2j = ${2 * jCount})</li>
     <li>Stability: <strong>${stability}</strong> (m + r − 2j = ${dofCheck})</li>
-    <li>Load applied dynamically via Direct Stiffness Method. Click any joint + <strong>⬇ Load</strong> to add/change loads.</li>
-    <li>Max axial force = ${maxForce.toFixed(2)} kN | Total Reactions: Rx = ${totalRx.toFixed(2)} kN, Ry = ${totalRy.toFixed(2)} kN</li>
+    <li>NO X-crossing: diagonals slope inward toward center bottom.</li>
+    <li>Max axial force = ${maxForce.toFixed(2)} kN | Reactions: Rx = ${Rx1.toFixed(2)} kN, Ry = ${Ry1.toFixed(2)} kN</li>
   `;
 }
 
