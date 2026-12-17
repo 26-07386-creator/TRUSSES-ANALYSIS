@@ -3,110 +3,406 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>2D Truss Analysis Calculator</title>
+<title>Statics of Rigid Bodies — Truss Analysis Portfolio</title>
 <style>
-  body { font-family: Arial, sans-serif; margin: 20px; background: #f4f6f9; color: #222; }
-  h1, h2 { color: #1a3d6d; }
-  .container { max-width: 1000px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-  textarea { width: 100%; height: 120px; font-family: monospace; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
-  button { background: #1a3d6d; color: #fff; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-size: 15px; margin-right: 8px; }
-  button:hover { background: #2b5a9e; }
-  pre { background: #111; color: #0f0; padding: 15px; border-radius: 5px; overflow-x: auto; white-space: pre-wrap; }
-  .row { display: flex; gap: 15px; flex-wrap: wrap; }
-  .col { flex: 1; min-width: 280px; }
-  label { display: block; font-weight: bold; margin-top: 10px; }
-  small { color: #555; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f0f3f8;
+    color: #1e293b;
+  }
+  /* Dark Navy Header */
+  .top-header {
+    background: #0b1d3a;
+    color: #ffffff;
+    padding: 22px 30px;
+    border-bottom: 4px solid #f5b700;
+  }
+  .top-header h1 {
+    margin: 0 0 6px 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+  }
+  .top-header p {
+    margin: 0;
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .main-wrap {
+    max-width: 1050px;
+    margin: 25px auto;
+    padding: 0 15px;
+  }
+  .card {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    padding: 22px 26px;
+    margin-bottom: 24px;
+  }
+  .card h2 {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    color: #0b1d3a;
+  }
+  .badge {
+    display: inline-block;
+    background: #e8f1fb;
+    color: #1d4ed8;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 5px;
+    margin-bottom: 18px;
+  }
+  /* 3-column layout: Diagram | Inputs */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 22px;
+    align-items: start;
+    margin-bottom: 18px;
+  }
+  .diagram-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+  }
+  svg { width: 100%; height: auto; display: block; }
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 5px;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #0f172a;
+    background: #fff;
+  }
+  .input-group input:focus {
+    outline: none;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(29,78,216,0.15);
+  }
+  /* Step-by-step box */
+  .steps-box {
+    background: #f8fafc;
+    border-left: 4px solid #0b1d3a;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .steps-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b1d3a;
+  }
+  .steps-box ul {
+    margin: 0;
+    padding-left: 18px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #1e293b;
+    font-family: "Consolas", "Courier New", monospace;
+  }
+  /* 3 Dark Navy Result Cards */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .result-card {
+    background: #0b1d3a;
+    color: #ffffff;
+    border-radius: 7px;
+    padding: 14px 16px;
+  }
+  .result-card .r-label {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+  .result-card .r-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #facc15; /* Yellow highlight */
+  }
+  .result-card .r-sub {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+  .btn-run {
+    display: inline-block;
+    margin-top: 16px;
+    background: #0b1d3a;
+    color: #fff;
+    border: none;
+    padding: 11px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .btn-run:hover { background: #16325c; }
+  .member-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    font-size: 12.5px;
+  }
+  .member-table th, .member-table td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    text-align: center;
+  }
+  .member-table th {
+    background: #0b1d3a;
+    color: #fff;
+  }
+  .member-table tr:nth-child(even) { background: #f8fafc; }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>2D Truss Analysis Calculator</h1>
-  <p>Direct Stiffness Method (Pin/Roller Supports, Nodal Loads)</p>
 
-  <div class="row">
-    <div class="col">
-      <label>Nodes (id, x, y) — one per line</label>
-      <small>Example: 1, 0, 0</small>
-      <textarea id="nodesInput">
-1, 0, 0
-2, 2, 0
-3, 4, 0
-4, 2, 2
-      </textarea>
+<div class="top-header">
+  <h1>Statics of Rigid Bodies — Interactive Solver Portfolio</h1>
+  <p>Student Name: [26-07386-creator] &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; SI Units (N, m, Pa)</p>
+</div>
 
-      <label>Elements (node_i, node_j, E, A) — one per line</label>
-      <small>E in Pa, A in m². Example: 1, 2, 200e9, 1e-4</small>
-      <textarea id="elementsInput">
-1, 2, 200e9, 1e-4
-2, 3, 200e9, 1e-4
-1, 4, 200e9, 1e-4
-4, 2, 200e9, 1e-4
-4, 3, 200e9, 1e-4
-      </textarea>
+<div class="main-wrap">
+
+  <!-- SOLVER 1: 2D TRUSS ANALYSIS -->
+  <div class="card">
+    <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
+    <div class="badge">Source: Lecture Example — Pratt Truss / Method of Joints &amp; Matrix Stiffness</div>
+
+    <div class="grid-2">
+      <!-- Left: Diagram -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg">
+          <!-- Axes -->
+          <line x1="25" y1="35" x2="25" y2="200" stroke="#64748b" stroke-width="1.5"/>
+          <line x1="25" y1="200" x2="60" y2="200" stroke="#64748b" stroke-width="1.5"/>
+          <text x="30" y="45" font-size="11" fill="#334155">+y</text>
+          <text x="52" y="212" font-size="11" fill="#334155">+x</text>
+
+          <!-- Truss Members -->
+          <!-- Bottom chord: 1(90,185) - 2(210,185) - 3(330,185) -->
+          <!-- Top node 4 (210,85) -->
+          <line x1="90" y1="185" x2="210" y2="185" stroke="#0f172a" stroke-width="4"/>
+          <line x1="210" y1="185" x2="330" y2="185" stroke="#0f172a" stroke-width="4"/>
+          <line x1="90" y1="185" x2="210" y2="85" stroke="#0f172a" stroke-width="4"/>
+          <line x1="210" y1="85" x2="210" y2="185" stroke="#0f172a" stroke-width="4"/>
+          <line x1="210" y1="85" x2="330" y2="185" stroke="#0f172a" stroke-width="4"/>
+
+          <!-- Supports -->
+          <!-- Pin at Node 1 -->
+          <polygon points="90,185 75,215 105,215" fill="none" stroke="#0f172a" stroke-width="2"/>
+          <line x1="70" y1="215" x2="110" y2="215" stroke="#0f172a" stroke-width="2"/>
+          <text x="66" y="230" font-size="10" fill="#0f172a" font-weight="bold">Pin 1</text>
+
+          <!-- Roller at Node 3 -->
+          <polygon points="330,185 318,208 342,208" fill="none" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="322" cy="213" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+          <circle cx="338" cy="213" r="4" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="312" y1="218" x2="348" y2="218" stroke="#0f172a" stroke-width="2"/>
+          <text x="306" y="232" font-size="10" fill="#0f172a" font-weight="bold">Roller 3</text>
+
+          <!-- Red Load Arrow at Node 4 -->
+          <line x1="210" y1="85" x2="210" y2="35" stroke="#dc2626" stroke-width="3"/>
+          <polygon points="210,85 204,68 216,68" fill="#dc2626"/>
+          <text x="218" y="55" font-size="12" fill="#dc2626" font-weight="bold">P (10 kN)</text>
+
+          <!-- Node dots & labels -->
+          <circle cx="90" cy="185" r="5" fill="#0b1d3a"/>
+          <circle cx="210" cy="185" r="5" fill="#0b1d3a"/>
+          <circle cx="330" cy="185" r="5" fill="#0b1d3a"/>
+          <circle cx="210" cy="85" r="5" fill="#0b1d3a"/>
+          <text x="80" y="175" font-size="11" font-weight="bold" fill="#0b1d3a">1</text>
+          <text x="200" y="205" font-size="11" font-weight="bold" fill="#0b1d3a">2</text>
+          <text x="338" y="180" font-size="11" font-weight="bold" fill="#0b1d3a">3</text>
+          <text x="216" y="80" font-size="11" font-weight="bold" fill="#0b1d3a">4</text>
+
+          <!-- Dimension Labels -->
+          <text x="135" y="205" font-size="10" fill="#475569">2 m</text>
+          <text x="255" y="205" font-size="10" fill="#475569">2 m</text>
+          <text x="210" y="160" font-size="10" fill="#475569">H = 2 m</text>
+        </svg>
+        <div style="font-size:11px; color:#64748b; margin-top:4px;">
+          Sign Convention: +right, +up; +tension, -compression
+        </div>
+      </div>
+
+      <!-- Right: Inputs -->
+      <div>
+        <div class="inputs-grid">
+          <div class="input-group">
+            <label>Applied Load P (kN)</label>
+            <input type="number" id="loadP" value="10" step="any">
+          </div>
+          <div class="input-group">
+            <label>Load Angle from Horizontal (deg)</label>
+            <input type="number" id="loadAngle" value="90" step="any">
+          </div>
+          <div class="input-group">
+            <label>Span Each Panel (m)</label>
+            <input type="number" id="panelL" value="2" step="any">
+          </div>
+          <div class="input-group">
+            <label>Truss Height (m)</label>
+            <input type="number" id="heightH" value="2" step="any">
+          </div>
+          <div class="input-group">
+            <label>Elastic Modulus E (GPa)</label>
+            <input type="number" id="modE" value="200" step="any">
+          </div>
+          <div class="input-group">
+            <label>Area A (mm²)</label>
+            <input type="number" id="areaA" value="100" step="any">
+          </div>
+        </div>
+        <button class="btn-run" onclick="solveTruss()">▶ Run Truss Analysis</button>
+      </div>
     </div>
 
-    <div class="col">
-      <label>Supports (node_id, fix_x, fix_y) — 1=true, 0=false</label>
-      <small>Example: 1, 1, 1 (pinned) | 3, 0, 1 (roller)</small>
-      <textarea id="supportsInput">
-1, 1, 1
-3, 0, 1
-      </textarea>
-
-      <label>Loads (node_id, Fx, Fy) — in Newtons</label>
-      <small>Example: 4, 0, -10000</small>
-      <textarea id="loadsInput">
-4, 0, -10000
-      </textarea>
+    <!-- Step-by-Step Box -->
+    <div class="steps-box">
+      <h3>Step-by-Step Stiffness &amp; Equilibrium Calculation</h3>
+      <ul id="stepList">
+        <li>Click "Run Truss Analysis" to compute...</li>
+      </ul>
     </div>
+
+    <!-- 3 Result Cards -->
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="r-label">Reaction at Pin 1 (Rx)</div>
+        <div class="r-value" id="resRx">0.00 kN</div>
+        <div class="r-sub" id="resRxSub">Horizontal</div>
+      </div>
+      <div class="result-card">
+        <div class="r-label">Reaction at Pin 1 (Ry)</div>
+        <div class="r-value" id="resRy">5.00 kN</div>
+        <div class="r-sub" id="resRySub">Vertical</div>
+      </div>
+      <div class="result-card">
+        <div class="r-label">Reaction at Roller 3 (Ry)</div>
+        <div class="r-value" id="resR3">5.00 kN</div>
+        <div class="r-sub" id="resR3Sub">Vertical</div>
+      </div>
+    </div>
+
+    <!-- Member Forces Table -->
+    <div id="memberTableWrap"></div>
   </div>
 
-  <br>
-  <button onclick="runAnalysis()">▶ Run Truss Analysis</button>
-  <button onclick="loadExample()">Reset Example</button>
+  <!-- SOLVER 2 PLACEHOLDER -->
+  <div class="card">
+    <h2>Solver 2: [Insert Your 2nd Solved Problem Title Here]</h2>
+    <div class="badge">Source: [e.g., Problem Set 3 — Composite Centroid or Inclined Friction]</div>
+    <p style="font-size:13px; color:#475569;">
+      Duplicate the structure of Solver 1 above: include an inline SVG variable sketch, input fields with SI units, intermediate steps, and final outputs driven by JavaScript.
+    </p>
+  </div>
 
-  <h2>Results</h2>
-  <pre id="output">Click "Run Truss Analysis" to see results...</pre>
+  <!-- SOLVER 3 PLACEHOLDER -->
+  <div class="card">
+    <h2>Solver 3: [Insert Your 3rd Solved Problem Title Here]</h2>
+    <div class="badge">Source: [e.g., Problem Set 4 — Moment of Inertia]</div>
+    <p style="font-size:13px; color:#475569;">
+      Duplicate the structure of Solver 1 above: include an inline SVG variable sketch, input fields with SI units, intermediate steps, and final outputs driven by JavaScript.
+    </p>
+  </div>
+
 </div>
 
 <script>
-function parseLines(text) {
-  return text.trim().split("\n").map(line => line.split(",").map(s => s.trim())).filter(r => r.length > 0 && r[0] !== "");
+// Simple Gaussian Solver
+function gaussSolve(A, b) {
+  const n = b.length;
+  let M = A.map((row, i) => [...row, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let max = i;
+    for (let r = i + 1; r < n; r++)
+      if (Math.abs(M[r][i]) > Math.abs(M[max][i])) max = r;
+    if (Math.abs(M[max][i]) < 1e-12) throw new Error("Unstable / Singular Truss");
+    [M[i], M[max]] = [M[max], M[i]];
+    for (let r = i + 1; r < n; r++) {
+      const f = M[r][i] / M[i][i];
+      for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c];
+    }
+  }
+  let x = Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    let sum = M[i][n];
+    for (let j = i + 1; j < n; j++) sum -= M[i][j] * x[j];
+    x[i] = sum / M[i][i];
+  }
+  return x;
 }
 
-function runAnalysis() {
+function solveTruss() {
   try {
-    const nodeRows = parseLines(document.getElementById("nodesInput").value);
-    const elemRows = parseLines(document.getElementById("elementsInput").value);
-    const supRows  = parseLines(document.getElementById("supportsInput").value);
-    const loadRows = parseLines(document.getElementById("loadsInput").value);
+    const P = parseFloat(document.getElementById("loadP").value);     // kN
+    const angDeg = parseFloat(document.getElementById("loadAngle").value);
+    const L = parseFloat(document.getElementById("panelL").value);    // m
+    const H = parseFloat(document.getElementById("heightH").value);   // m
+    const EGPa = parseFloat(document.getElementById("modE").value);
+    const Amm2 = parseFloat(document.getElementById("areaA").value);
 
-    const nodes = {};
-    const nodeOrder = [];
-    nodeRows.forEach(r => {
-      const id = parseInt(r[0]);
-      nodes[id] = [parseFloat(r[1]), parseFloat(r[2])];
-      nodeOrder.push(id);
-    });
+    const E = EGPa * 1e9;
+    const A = Amm2 * 1e-6;
+    const angRad = angDeg * Math.PI / 180;
+    const Px = P * 1000 * Math.cos(angRad); // N
+    const Py = P * 1000 * Math.sin(angRad); // N
 
-    const idx = {};
-    nodeOrder.forEach((id, i) => idx[id] = i);
-    const n = nodeOrder.length;
-    const ndof = 2 * n;
+    // Nodes: 1(0,0), 2(L,0), 3(2L,0), 4(L,H)
+    const nodes = {
+      1: [0, 0],
+      2: [L, 0],
+      3: [2*L, 0],
+      4: [L, H]
+    };
+    const nodeOrder = [1, 2, 3, 4];
+    const idx = {1:0, 2:1, 3:2, 4:3};
+    const ndof = 8;
 
-    // Initialize K and F
+    // Elements: [ni, nj]
+    const elems = [
+      [1,2], [2,3], [1,4], [4,2], [4,3]
+    ];
+
     let K = Array.from({length: ndof}, () => Array(ndof).fill(0));
     let F = Array(ndof).fill(0);
 
+    // Load at Node 4
+    F[2*idx[4]]   += Px;
+    F[2*idx[4]+1] += Py;
+
     // Assemble K
-    elemRows.forEach(r => {
-      const ni = parseInt(r[0]), nj = parseInt(r[1]);
-      const E = parseFloat(r[2]), A = parseFloat(r[3]);
+    elems.forEach(([ni, nj]) => {
       const [xi, yi] = nodes[ni], [xj, yj] = nodes[nj];
       const dx = xj - xi, dy = yj - yi;
-      const L = Math.hypot(dx, dy);
-      const c = dx / L, s = dy / L;
-      const k = (E * A / L);
+      const len = Math.hypot(dx, dy);
+      const c = dx / len, s = dy / len;
+      const k = (E * A / len);
       const ke = [
         [ c*c,  c*s, -c*c, -c*s],
         [ c*s,  s*s, -c*s, -s*s],
@@ -119,25 +415,11 @@ function runAnalysis() {
           K[dofs[i]][dofs[j]] += k * ke[i][j];
     });
 
-    // Assemble F
-    loadRows.forEach(r => {
-      const nid = parseInt(r[0]);
-      F[2*idx[nid]]   += parseFloat(r[1]);
-      F[2*idx[nid]+1] += parseFloat(r[2]);
-    });
-
-    // Supports
-    let fixed = new Set();
-    supRows.forEach(r => {
-      const nid = parseInt(r[0]);
-      if (parseInt(r[1]) === 1) fixed.add(2*idx[nid]);
-      if (parseInt(r[2]) === 1) fixed.add(2*idx[nid]+1);
-    });
-
+    // Supports: Node 1 fixed x,y; Node 3 fixed y only
+    const fixed = new Set([0, 1, 5]); // dof 0=1x, 1=1y, 5=3y
     const free = [];
     for (let d=0; d<ndof; d++) if (!fixed.has(d)) free.push(d);
 
-    // Solve reduced system Kff * uf = Ff
     const Kff = free.map(i => free.map(j => K[i][j]));
     const Ff  = free.map(i => F[i]);
     const uf  = gaussSolve(Kff, Ff);
@@ -153,82 +435,66 @@ function runAnalysis() {
       R[i] = sum - F[i];
     }
 
-    // Output
-    let out = "=".repeat(60) + "\n";
-    out += "NODAL DISPLACEMENTS\n";
-    nodeOrder.forEach(id => {
-      out += `  Node ${id}: ux = ${u[2*idx[id]].toExponential(4)}, uy = ${u[2*idx[id]+1].toExponential(4)}\n`;
-    });
-    out += "-".repeat(60) + "\n";
-    out += "SUPPORT REACTIONS\n";
-    supRows.forEach(r => {
-      const id = parseInt(r[0]);
-      out += `  Node ${id}: Rx = ${R[2*idx[id]].toExponential(4)}, Ry = ${R[2*idx[id]+1].toExponential(4)}\n`;
-    });
-    out += "-".repeat(60) + "\n";
-    out += "MEMBER AXIAL FORCES (+ tension, - compression)\n";
-    elemRows.forEach(r => {
-      const ni = parseInt(r[0]), nj = parseInt(r[1]);
-      const E = parseFloat(r[2]), A = parseFloat(r[3]);
+    // Member Forces
+    let rowsHTML = `<table class="member-table">
+      <tr><th>Member</th><th>Length (m)</th><th>Axial Force (kN)</th><th>State</th><th>Stress (MPa)</th></tr>`;
+    let forcesList = [];
+
+    elems.forEach(([ni, nj]) => {
       const [xi, yi] = nodes[ni], [xj, yj] = nodes[nj];
       const dx = xj - xi, dy = yj - yi;
-      const L = Math.hypot(dx, dy);
-      const c = dx / L, s = dy / L;
+      const len = Math.hypot(dx, dy);
+      const c = dx / len, s = dy / len;
       const du = [
         u[2*idx[nj]]   - u[2*idx[ni]],
         u[2*idx[nj]+1] - u[2*idx[ni]+1]
       ];
-      const axial = (E * A / L) * (c*du[0] + s*du[1]);
-      const stress = axial / A;
-      const state = axial > 0 ? "TENSION" : axial < 0 ? "COMPRESSION" : "ZERO";
-      out += `  ${ni}-${nj}:  N = ${axial.toExponential(4)}  (${state}),  sigma = ${stress.toExponential(4)},  L = ${L.toFixed(4)}\n`;
+      const axialN = (E * A / len) * (c*du[0] + s*du[1]);
+      const axialkN = axialN / 1000;
+      const stressMPa = (axialN / A) / 1e6;
+      const state = axialkN > 1e-6 ? "TENSION" : axialkN < -1e-6 ? "COMPRESSION" : "ZERO";
+      forcesList.push({ni, nj, len, axialkN, state, stressMPa});
+      rowsHTML += `<tr>
+        <td>${ni}-${nj}</td>
+        <td>${len.toFixed(3)}</td>
+        <td>${axialkN.toFixed(2)}</td>
+        <td>${state}</td>
+        <td>${stressMPa.toFixed(4)}</td>
+      </tr>`;
     });
-    out += "=".repeat(60);
-    document.getElementById("output").textContent = out;
+    rowsHTML += `</table>`;
+    document.getElementById("memberTableWrap").innerHTML = rowsHTML;
+
+    // Update 3 Dark Navy Result Cards
+    const Rx1 = R[0] / 1000;
+    const Ry1 = R[1] / 1000;
+    const Ry3 = R[5] / 1000;
+
+    document.getElementById("resRx").textContent = `${Rx1.toFixed(2)} kN`;
+    document.getElementById("resRy").textContent = `${Ry1.toFixed(2)} kN`;
+    document.getElementById("resR3").textContent = `${Ry3.toFixed(2)} kN`;
+
+    // Step-by-Step bullets
+    const f14 = forcesList.find(f => (f.ni===1 && f.nj===4) || (f.ni===4 && f.nj===1));
+    const f24 = forcesList.find(f => (f.ni===2 && f.nj===4) || (f.ni===4 && f.nj===2));
+    const f43 = forcesList.find(f => (f.ni===4 && f.nj===3) || (f.ni===3 && f.nj===4));
+
+    document.getElementById("stepList").innerHTML = `
+      <li>Angle conversion: ${angDeg.toFixed(1)}° × (π / 180) = ${angRad.toFixed(4)} rad</li>
+      <li>Force components at Node 4: P<sub>x</sub> = ${P.toFixed(2)} cos(${angDeg}°) = ${(Px/1000).toFixed(2)} kN; P<sub>y</sub> = ${P.toFixed(2)} sin(${angDeg}°) = ${(Py/1000).toFixed(2)} kN</li>
+      <li>Global equilibrium (ΣM<sub>Pin 1</sub> = 0): R<sub>3y</sub>(${2*L.toFixed(1)} m) + P<sub>y</sub>(${L.toFixed(1)} m) = 0 ⇒ R<sub>3y</sub> = ${Ry3.toFixed(2)} kN</li>
+      <li>Vertical equilibrium (ΣF<sub>y</sub> = 0): R<sub>1y</sub> + R<sub>3y</sub> + P<sub>y</sub> = 0 ⇒ R<sub>1y</sub> = ${Ry1.toFixed(2)} kN</li>
+      <li>Horizontal equilibrium (ΣF<sub>x</sub> = 0): R<sub>1x</sub> + P<sub>x</sub> = 0 ⇒ R<sub>1x</sub> = ${Rx1.toFixed(2)} kN</li>
+      <li>Member axial forces (Direct Stiffness): N<sub>1-4</sub> = ${f14.axialkN.toFixed(2)} kN (${f14.state}), N<sub>4-2</sub> = ${f24.axialkN.toFixed(2)} kN (${f24.state}), N<sub>4-3</sub> = ${f43.axialkN.toFixed(2)} kN (${f43.state})</li>
+    `;
+
   } catch (err) {
-    document.getElementById("output").textContent = "ERROR: " + err.message;
+    document.getElementById("stepList").innerHTML = `<li style="color:red;">Error: ${err.message}</li>`;
   }
 }
 
-// Gaussian elimination solver
-function gaussSolve(A, b) {
-  const n = b.length;
-  let M = A.map((row, i) => [...row, b[i]]);
-  for (let i=0; i<n; i++) {
-    // Pivot
-    let max = i;
-    for (let r=i+1; r<n; r++) if (Math.abs(M[r][i]) > Math.abs(M[max][i])) max = r;
-    if (Math.abs(M[max][i]) < 1e-12) throw new Error("Singular stiffness matrix (unstable truss)");
-    [M[i], M[max]] = [M[max], M[i]];
-    for (let r=i+1; r<n; r++) {
-      const f = M[r][i] / M[i][i];
-      for (let c=i; c<=n; c++) M[r][c] -= f * M[i][c];
-    }
-  }
-  let x = Array(n).fill(0);
-  for (let i=n-1; i>=0; i--) {
-    let sum = M[i][n];
-    for (let j=i+1; j<n; j++) sum -= M[i][j] * x[j];
-    x[i] = sum / M[i][i];
-  }
-  return x;
-}
-
-function loadExample() {
-  document.getElementById("nodesInput").value = `1, 0, 0
-2, 2, 0
-3, 4, 0
-4, 2, 2`;
-  document.getElementById("elementsInput").value = `1, 2, 200e9, 1e-4
-2, 3, 200e9, 1e-4
-1, 4, 200e9, 1e-4
-4, 2, 200e9, 1e-4
-4, 3, 200e9, 1e-4`;
-  document.getElementById("supportsInput").value = `1, 1, 1
-3, 0, 1`;
-  document.getElementById("loadsInput").value = `4, 0, -10000`;
-  document.getElementById("output").textContent = "Example reset. Click Run Truss Analysis.";
-}
+// Auto-run on load
+window.onload = solveTruss;
 </script>
 </body>
 </html>
