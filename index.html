@@ -94,11 +94,6 @@
     font-size: 12.5px;
     color: #0f172a;
   }
-  .input-group input:focus {
-    outline: none;
-    border-color: #1d4ed8;
-    box-shadow: 0 0 0 2px rgba(29,78,216,0.15);
-  }
   .btn-run {
     margin-top: 14px;
     background: #0b1d3a;
@@ -181,7 +176,7 @@
 
 <div class="top-header">
   <h1>Statics of Rigid Bodies — Interactive Solver Portfolio</h1>
-  <p>Student Name: MORANDARTE, RAIN S. &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; SI Units (kN, m, mm, deg)</p>
+  <p>Student Name: MORANDARTE, RAIN S. &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; SI Units (kN, m, deg)</p>
 </div>
 
 <div class="main-wrap">
@@ -246,7 +241,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- SOLVER 2: Fig. P6.67 Roof Truss (16 kN / 8 kN / 4 kN)     -->
+  <!-- SOLVER 2: Fig. P6.67 Roof Truss                           -->
   <!-- ========================================================= -->
   <div class="card">
     <h2>Solver 2: Roof Truss — Fig. P6.67</h2>
@@ -305,11 +300,11 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- SOLVER 3: Image 1 — Pratt Roof Truss (15 kN all loads)    -->
+  <!-- SOLVER 3: EXACT IMAGE 1 — Pratt Roof Truss (15 kN each)   -->
   <!-- ========================================================= -->
   <div class="card">
     <h2>Solver 3: Pratt Roof Truss — 5 Loads at 15 kN</h2>
-    <div class="badge">Source: Lecture Example — 15 kN at A, B, D, E, G; 4 panels × 1.8 m; height = 4.5 m</div>
+    <div class="badge">Exact Geometry — A(0,0), C(1.8,0), F(3.6,0), H(5.4,0), G(7.2,0), B(1.8,2.25), D(3.6,4.5), E(5.4,2.25); 13 members</div>
 
     <div class="top-grid">
       <div class="diagram-box">
@@ -360,9 +355,6 @@
 <script>
 /* =========================================================
    SOLVER 1: Fig. 3.47 Pratt Roof Truss
-   Nodes:
-     A(0,0), F(10,0), G(25,0), H(40,0), E(50,0)
-     B(10,10), C(25,20), D(40,10)
    ========================================================= */
 function solveSolver1() {
   const pEnd = parseFloat(document.getElementById("s1_pEnd").value) || 0;
@@ -402,17 +394,14 @@ function solveSolver1() {
 
   document.getElementById("steps1").innerHTML = `
     <li>Total downward load = 2(${pEnd}) + 2(${pInner}) + ${pCenter} = ${2*pEnd + 2*pInner + pCenter} kN</li>
-    <li>Symmetry about center C: Ay = Ey = ${((2*pEnd + 2*pInner + pCenter)/2).toFixed(2)} kN</li>
+    <li>Symmetry: Ay = Ey = ${((2*pEnd + 2*pInner + pCenter)/2).toFixed(2)} kN</li>
     <li>ΣF<sub>x</sub> = 0 ⇒ Ax = 0.00 kN</li>
-    <li>Joint C equilibrium and method of sections give member forces in table below.</li>
   `;
-
   renderTable("table1", elems, res.forces);
 }
 
 /* =========================================================
    SOLVER 2: Fig. P6.67 Roof Truss
-   Simplified symmetric roof geometry for solver display
    ========================================================= */
 function solveSolver2() {
   const pOuter = parseFloat(document.getElementById("s2_pOuter").value) || 0;
@@ -456,30 +445,42 @@ function solveSolver2() {
   document.getElementById("steps2").innerHTML = `
     <li>Total downward load = 4(${pOuter}) + 2(${pInner}) + ${pCenter} = ${4*pOuter + 2*pInner + pCenter} kN</li>
     <li>Symmetry: Ay = Gy = ${((4*pOuter + 2*pInner + pCenter)/2).toFixed(2)} kN</li>
-    <li>Forces in DF, DG, EG computed via method of sections / joints (see table).</li>
   `;
-
   renderTable("table2", elems, res.forces);
 }
 
 /* =========================================================
-   SOLVER 3: Image 1 Pratt Roof Truss (15 kN all loads)
-   Nodes: A(0,0), C(1.8,0), F(3.6,0), H(5.4,0), G(7.2,0)
-          B(1.8, h/2), D(3.6, h), E(5.4, h/2)
+   SOLVER 3: EXACT IMAGE 1 (15 kN at A, B, D, E, G; 13 members)
+   Nodes:
+     A(0,0), C(1.8,0), F(3.6,0), H(5.4,0), G(7.2,0)
+     B(1.8, 2.25), D(3.6, 4.5), E(5.4, 2.25)
    ========================================================= */
 function solveSolver3() {
   const P = parseFloat(document.getElementById("s3_load").value) || 0;
   const h = parseFloat(document.getElementById("s3_height").value) || 4.5;
 
   const nodes = {
-    A: [0, 0], C: [1.8, 0], F: [3.6, 0], H: [5.4, 0], G: [7.2, 0],
-    B: [1.8, h*0.5], D: [3.6, h], E: [5.4, h*0.5]
+    A: [0, 0],
+    C: [1.8, 0],
+    F: [3.6, 0],
+    H: [5.4, 0],
+    G: [7.2, 0],
+    B: [1.8, h * 0.5],
+    D: [3.6, h],
+    E: [5.4, h * 0.5]
   };
+
   const elems = [
-    ["A","B"],["B","D"],["D","E"],["E","G"],
-    ["A","C"],["C","F"],["F","H"],["H","G"],
-    ["B","C"],["B","F"],["D","F"],["D","H"],["E","H"]
+    // Rafters (4): A-B, B-D, D-E, E-G
+    ["A","B"], ["B","D"], ["D","E"], ["E","G"],
+    // Bottom chord (4): A-C, C-F, F-H, H-G
+    ["A","C"], ["C","F"], ["F","H"], ["H","G"],
+    // Verticals (3): B-C, D-F, E-H
+    ["B","C"], ["D","F"], ["E","H"],
+    // Diagonals (2): B-F, E-F
+    ["B","F"], ["E","F"]
   ];
+
   const loads = {
     A: { fx: 0, fy: -P },
     B: { fx: 0, fy: -P },
@@ -487,6 +488,7 @@ function solveSolver3() {
     E: { fx: 0, fy: -P },
     G: { fx: 0, fy: -P }
   };
+
   const supports = {
     A: { fixX: true, fixY: true },
     G: { fixX: false, fixY: true }
@@ -503,11 +505,10 @@ function solveSolver3() {
 
   document.getElementById("steps3").innerHTML = `
     <li>Total downward load = 5(${P}) = ${(5*P).toFixed(2)} kN</li>
-    <li>Symmetry: Ay = Gy = ${((5*P)/2).toFixed(2)} kN</li>
+    <li>Symmetry about center D/F: Ay = Gy = ${((5*P)/2).toFixed(2)} kN</li>
     <li>ΣF<sub>x</sub> = 0 ⇒ Ax = 0.00 kN</li>
-    <li>Member forces from Direct Stiffness Method below.</li>
+    <li>Member forces: 13 members (4 rafters + 4 bottom + 3 verticals + 2 diagonals).</li>
   `;
-
   renderTable("table3", elems, res.forces);
 }
 
@@ -524,7 +525,6 @@ function solveTruss(nodes, elems, loads, supports) {
   let K = Array.from({ length: ndof }, () => Array(ndof).fill(0));
   let F = Array(ndof).fill(0);
 
-  // Loads
   nodeIds.forEach(id => {
     if (loads[id]) {
       const f = loads[id];
@@ -533,7 +533,6 @@ function solveTruss(nodes, elems, loads, supports) {
     }
   });
 
-  // Stiffness
   elems.forEach(([ni, nj]) => {
     const [xi, yi] = nodes[ni];
     const [xj, yj] = nodes[nj];
@@ -553,7 +552,6 @@ function solveTruss(nodes, elems, loads, supports) {
         K[dofs[i]][dofs[j]] += k * ke[i][j];
   });
 
-  // Supports
   let fixed = new Set();
   nodeIds.forEach(id => {
     if (supports[id]) {
@@ -624,9 +622,6 @@ function gaussSolve(A, b) {
   return x;
 }
 
-/* =========================================================
-   DRAW TRUSS SVG
-   ========================================================= */
 function drawTruss(svgId, nodes, elems, forces) {
   const svg = document.getElementById(svgId);
   const nodeList = Object.entries(nodes);
@@ -645,13 +640,11 @@ function drawTruss(svgId, nodes, elems, forces) {
   const toY = y => 300 - padB - (y - minY) * scale;
 
   let s = "";
-  // Axes
   s += `<line x1="18" y1="18" x2="18" y2="70" stroke="#64748b" stroke-width="1.3"/>`;
   s += `<line x1="18" y1="70" x2="44" y2="70" stroke="#64748b" stroke-width="1.3"/>`;
   s += `<text x="23" y="27" font-size="9" fill="#334155">+y</text>`;
   s += `<text x="35" y="81" font-size="9" fill="#334155">+x</text>`;
 
-  // Members
   elems.forEach(([ni, nj]) => {
     const x1 = toX(nodes[ni][0]), y1 = toY(nodes[ni][1]);
     const x2 = toX(nodes[nj][0]), y2 = toY(nodes[nj][1]);
@@ -665,7 +658,6 @@ function drawTruss(svgId, nodes, elems, forces) {
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>`;
   });
 
-  // Supports + joints
   nodeList.forEach(([id, [x, y]]) => {
     const sx = toX(x), sy = toY(y);
     if (id === "A") {
@@ -683,9 +675,6 @@ function drawTruss(svgId, nodes, elems, forces) {
   svg.innerHTML = s;
 }
 
-/* =========================================================
-   RENDER MEMBER TABLE
-   ========================================================= */
 function renderTable(tableId, elems, forces) {
   let html = `<tr><th>Member</th><th>Force (kN)</th><th>State</th></tr>`;
   elems.forEach(([ni, nj]) => {
@@ -701,7 +690,6 @@ function renderTable(tableId, elems, forces) {
   document.getElementById(tableId).innerHTML = html;
 }
 
-/* Auto-run all solvers on load */
 window.onload = () => {
   solveSolver1();
   solveSolver2();
