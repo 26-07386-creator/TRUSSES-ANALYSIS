@@ -120,6 +120,7 @@
     cursor: crosshair;
     user-select: none;
   }
+  svg.extra-svg { height: 330px; }
   .sign-note {
     font-size: 11px;
     color: #64748b;
@@ -320,7 +321,7 @@
 
 <div class="main-wrap">
 
-  <!-- SOLVER 1 (UNCHANGED) -->
+  <!-- SOLVER 1 -->
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
     <div class="badge">Source: Lecture Example — Pratt, Howe, Warren, K-Truss, Roofs &amp; Wall Cantilever</div>
@@ -457,7 +458,7 @@
 
     <div class="top-grid">
       <div class="diagram-box">
-        <svg id="svg1_1" class="extra-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="svg1_1" class="extra-svg" viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="sign-note">Sign Convention: +right, +up; +tension, -compression</div>
       </div>
       <div>
@@ -469,6 +470,14 @@
           <div class="input-group">
             <label>Height (m)</label>
             <input type="number" id="s11_height" value="4.5" step="any" oninput="solveSolver11()">
+          </div>
+          <div class="input-group">
+            <label>Span / Total Length L (m)</label>
+            <input type="number" id="s11_span" value="7.2" step="any" min="0.5" oninput="solveSolver11()">
+          </div>
+          <div class="input-group">
+            <label>Panel Spacing (m) <em style="font-weight:400;color:#64748b;">auto</em></label>
+            <input type="number" id="s11_panel" value="1.8" step="any" readonly style="background:#f1f5f9;color:#475569;">
           </div>
         </div>
       </div>
@@ -504,7 +513,7 @@
 
     <div class="top-grid">
       <div class="diagram-box">
-        <svg id="svg1_2" class="extra-svg" viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="svg1_2" class="extra-svg" viewBox="0 0 620 330" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="sign-note">Sign Convention: +right, +up; +tension, -compression</div>
       </div>
       <div>
@@ -524,6 +533,14 @@
           <div class="input-group">
             <label>Height (m)</label>
             <input type="number" id="s12_height" value="6" step="any" oninput="solveSolver12()">
+          </div>
+          <div class="input-group">
+            <label>Span / Total Length L (m)</label>
+            <input type="number" id="s12_span" value="10.8" step="any" min="0.5" oninput="solveSolver12()">
+          </div>
+          <div class="input-group">
+            <label>Panel Spacing (m) <em style="font-weight:400;color:#64748b;">auto</em></label>
+            <input type="number" id="s12_panel" value="1.8" step="any" readonly style="background:#f1f5f9;color:#475569;">
           </div>
         </div>
       </div>
@@ -552,14 +569,14 @@
     <table class="member-table" id="table1_2"></table>
   </div>
 
-  <!-- SOLVER 1.3 (FIXED) -->
+  <!-- SOLVER 1.3 -->
   <div class="card">
     <h2>Solver 1.3: Pratt Roof Truss — Fig. 3.47 (20 m height)</h2>
     <div class="badge">Image 3 — 6 loadings: 5 kN at A, B, D, E and 15 kN at C; spacing 10 m–15 m–15 m–10 m; height 20 m; 8 joints, 13 members; ONLY Pin at A and Roller at E</div>
 
     <div class="top-grid">
       <div class="diagram-box">
-        <svg id="svg1_3" class="extra-svg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="svg1_3" class="extra-svg" viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="sign-note">Sign Convention: +right, +up; +tension, -compression</div>
       </div>
       <div>
@@ -579,6 +596,14 @@
           <div class="input-group">
             <label>Height (m)</label>
             <input type="number" id="s13_height" value="20" step="any" oninput="solveSolver13()">
+          </div>
+          <div class="input-group">
+            <label>Span / Total Length L (m)</label>
+            <input type="number" id="s13_span" value="50" step="any" min="0.5" oninput="solveSolver13()">
+          </div>
+          <div class="input-group">
+            <label>Panel Spacings (m) <em style="font-weight:400;color:#64748b;">10–15–15–10</em></label>
+            <input type="number" id="s13_panel" value="12.5" step="any" readonly style="background:#f1f5f9;color:#475569;">
           </div>
         </div>
       </div>
@@ -611,7 +636,7 @@
 
 <script>
 /* =========================================================
-   SOLVER 1 CODE (UNCHANGED)
+   SOLVER 1 CODE
    ========================================================= */
 let currentTemplate = "pratt";
 let currentTool = "select";
@@ -987,7 +1012,7 @@ function solveAndDraw(model) {
   document.getElementById("memberTable").innerHTML = html;
 
   document.getElementById("stepList").innerHTML = `
-    <li>Template: <strong>${currentTemplate.toUpperCase()}</strong> | m = ${mCount}, r = ${rCount}, j = ${jCount} (2j = ${2 * jCount})</li>
+    <li>Template: <strong>${currentTemplate.toUpperCase()}</strong> | Span = ${getNum("span",12)} m | Height = ${getNum("height",3)} m | m = ${mCount}, r = ${rCount}, j = ${jCount}</li>
     <li>Equilibrium: ΣF<sub>x</sub> = 0 ⇒ Ax = ${totalRx.toFixed(2)} kN</li>
     <li>Moment about Pin A (ΣM<sub>A</sub> = 0) ⇒ By = ${Ry2.toFixed(2)} kN</li>
     <li>Vertical Equilibrium (ΣF<sub>y</sub> = 0) ⇒ Ay = ${Ry1.toFixed(2)} kN</li>
@@ -1250,7 +1275,7 @@ function solveTrussCore(nodes, elems, loads, supports) {
   return { forces, R: Rmap };
 }
 
-function drawExtra(svgId, nodes, elems, forces, loads, supports) {
+function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
   const svg = document.getElementById(svgId);
   const nodeList = Object.entries(nodes);
   const xs = nodeList.map(([id, p]) => p[0]);
@@ -1259,8 +1284,8 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports) {
   const minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
 
-  const padL = 55, padR = 55, padT = 65, padB = 65;
-  const vw = 520, vh = 300;
+  const padL = 55, padR = 55, padT = 65, padB = 85;
+  const vw = meta.vw || 520, vh = 330;
   const areaW = vw - padL - padR;
   const areaH = vh - padT - padB;
   const scale = Math.min(areaW / w, areaH / h);
@@ -1269,6 +1294,23 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports) {
   const toY = y => vh - padB - (y - minY) * scale;
 
   let s = "";
+
+  // Span dimension line at bottom
+  const spanY = vh - 26;
+  const xLeft = toX(minX), xRight = toX(maxX);
+  s += `<line x1="${xLeft}" y1="${spanY}" x2="${xRight}" y2="${spanY}" stroke="#2563eb" stroke-width="1.4"/>`;
+  s += `<line x1="${xLeft}" y1="${spanY - 6}" x2="${xLeft}" y2="${spanY + 6}" stroke="#2563eb" stroke-width="1.4"/>`;
+  s += `<line x1="${xRight}" y1="${spanY - 6}" x2="${xRight}" y2="${spanY + 6}" stroke="#2563eb" stroke-width="1.4"/>`;
+  s += `<text x="${(xLeft + xRight) / 2}" y="${spanY - 8}" font-size="11" font-weight="700" fill="#2563eb" text-anchor="middle">Span L = ${w.toFixed(2)} m</text>`;
+
+  // Height dimension line at right
+  const hx = vw - 22;
+  const yTop = toY(maxY), yBot = toY(minY);
+  s += `<line x1="${hx}" y1="${yTop}" x2="${hx}" y2="${yBot}" stroke="#7c3aed" stroke-width="1.4"/>`;
+  s += `<line x1="${hx - 5}" y1="${yTop}" x2="${hx + 5}" y2="${yTop}" stroke="#7c3aed" stroke-width="1.4"/>`;
+  s += `<line x1="${hx - 5}" y1="${yBot}" x2="${hx + 5}" y2="${yBot}" stroke="#7c3aed" stroke-width="1.4"/>`;
+  s += `<text x="${hx - 8}" y="${(yTop + yBot) / 2}" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="end">H = ${h.toFixed(2)} m</text>`;
+
   elems.forEach(([ni, nj]) => {
     const x1 = toX(nodes[ni][0]), y1 = toY(nodes[ni][1]);
     const x2 = toX(nodes[nj][0]), y2 = toY(nodes[nj][1]);
@@ -1280,46 +1322,46 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports) {
       else stroke = "#10b981";
     }
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="3.5" stroke-linecap="round"/>`;
-    const mx = (x1+x2)/2, my = (y1+y2)/2;
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
     if (f !== undefined && Math.abs(f) >= 0.05) {
-      s += `<text x="${mx}" y="${my-4}" font-size="9" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.abs(f).toFixed(1)}${f<0?' C':' T'}</text>`;
+      s += `<text x="${mx}" y="${my - 4}" font-size="9" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.abs(f).toFixed(1)}${f < 0 ? ' C' : ' T'}</text>`;
     }
   });
 
   nodeList.forEach(([id, [x, y]]) => {
     const sx = toX(x), sy = toY(y);
-    // Draw supports ONLY if in supports map (so no center roller on G in Solver 1.3!)
     if (supports && supports[id]) {
       if (supports[id].fixX && supports[id].fixY) {
-        s += `<polygon points="${sx},${sy+3} ${sx-10},${sy+17} ${sx+10},${sy+17}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
-        s += `<line x1="${sx-13}" y1="${sy+17}" x2="${sx+13}" y2="${sy+17}" stroke="#0f172a" stroke-width="1.8"/>`;
+        s += `<polygon points="${sx},${sy + 3} ${sx - 10},${sy + 17} ${sx + 10},${sy + 17}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
+        s += `<line x1="${sx - 13}" y1="${sy + 17}" x2="${sx + 13}" y2="${sy + 17}" stroke="#0f172a" stroke-width="1.8"/>`;
       } else if (!supports[id].fixX && supports[id].fixY) {
-        s += `<polygon points="${sx},${sy+3} ${sx-9},${sy+14} ${sx+9},${sy+14}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
-        s += `<circle cx="${sx-5}" cy="${sy+17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
-        s += `<circle cx="${sx+5}" cy="${sy+17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
+        s += `<polygon points="${sx},${sy + 3} ${sx - 9},${sy + 14} ${sx + 9},${sy + 14}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
+        s += `<circle cx="${sx - 5}" cy="${sy + 17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
+        s += `<circle cx="${sx + 5}" cy="${sy + 17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
       }
     }
     if (loads && loads[id] && loads[id].fy < 0) {
       const P = Math.abs(loads[id].fy);
-      s += `<line x1="${sx}" y1="${sy-38}" x2="${sx}" y2="${sy-10}" stroke="#dc2626" stroke-width="2.5"/>`;
-      s += `<polygon points="${sx},${sy-6} ${sx-5},${sy-16} ${sx+5},${sy-16}" fill="#dc2626"/>`;
-      s += `<text x="${sx}" y="${sy-44}" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">${P} kN</text>`;
+      s += `<line x1="${sx}" y1="${sy - 38}" x2="${sx}" y2="${sy - 10}" stroke="#dc2626" stroke-width="2.5"/>`;
+      s += `<polygon points="${sx},${sy - 6} ${sx - 5},${sy - 16} ${sx + 5},${sy - 16}" fill="#dc2626"/>`;
+      s += `<text x="${sx}" y="${sy - 44}" font-size="10" font-weight="700" fill="#dc2626" text-anchor="middle">${P} kN</text>`;
     }
     s += `<circle cx="${sx}" cy="${sy}" r="4.5" fill="#0b1d3a"/>`;
-    s += `<text x="${sx+7}" y="${sy-6}" font-size="11" font-weight="700" fill="#0b1d3a">${id}</text>`;
+    s += `<text x="${sx + 7}" y="${sy - 6}" font-size="11" font-weight="700" fill="#0b1d3a">${id}</text>`;
   });
 
   svg.innerHTML = s;
 }
 
 function renderExtraTable(tableId, elems, forces) {
-  let html = `<tr><th>Member</th><th>Force (kN)</th><th>State</th></tr>`;
+  let html = `<tr><th>Member</th><th>Length (m)</th><th>Force (kN)</th><th>State</th></tr>`;
   elems.forEach(([ni, nj]) => {
     const f = forces[ni + "-" + nj] || 0;
     const st = Math.abs(f) < 0.05 ? "ZERO" : f < 0 ? "COMPRESSION" : "TENSION";
     const col = Math.abs(f) < 0.05 ? "#64748b" : f < 0 ? "#dc2626" : "#059669";
     html += `<tr>
       <td>${ni}-${nj}</td>
+      <td>${(forces._lens ? forces._lens[ni + "-" + nj] : 0).toFixed(2)}</td>
       <td>${Math.abs(f).toFixed(2)}</td>
       <td style="color:${col};font-weight:700;">${st}</td>
     </tr>`;
@@ -1327,14 +1369,28 @@ function renderExtraTable(tableId, elems, forces) {
   document.getElementById(tableId).innerHTML = html;
 }
 
+/* helper: compute member lengths + attach to forces map */
+function attachLens(nodes, elems, res) {
+  const lens = {};
+  elems.forEach(([ni, nj]) => {
+    lens[ni + "-" + nj] = Math.hypot(nodes[nj][0] - nodes[ni][0], nodes[nj][1] - nodes[ni][1]);
+  });
+  res.forces._lens = lens;
+  return res;
+}
+
 /* ---------- SOLVER 1.1 (IMAGE 1) ---------- */
 function solveSolver11() {
   const P = parseFloat(document.getElementById("s11_load").value) || 0;
   const h = parseFloat(document.getElementById("s11_height").value) || 4.5;
+  let L = parseFloat(document.getElementById("s11_span").value) || 7.2;
+  if (L < 0.5) L = 0.5;
+  const dx = L / 4; // 4 panels
+  document.getElementById("s11_panel").value = dx.toFixed(2);
 
   const nodes = {
-    A: [0, 0], C: [1.8, 0], F: [3.6, 0], H: [5.4, 0], G: [7.2, 0],
-    B: [1.8, h*0.5], D: [3.6, h], E: [5.4, h*0.5]
+    A: [0, 0], C: [dx, 0], F: [2 * dx, 0], H: [3 * dx, 0], G: [4 * dx, 0],
+    B: [dx, h * 0.5], D: [2 * dx, h], E: [3 * dx, h * 0.5]
   };
   const elems = [
     ["A","B"],["B","D"],["D","E"],["E","G"],
@@ -1347,17 +1403,18 @@ function solveSolver11() {
   };
   const supports = { A: { fixX: true, fixY: true }, G: { fixX: false, fixY: true } };
 
-  const res = solveTrussCore(nodes, elems, loads, supports);
-  drawExtra("svg1_1", nodes, elems, res.forces, loads, supports);
+  const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
+  drawExtra("svg1_1", nodes, elems, res.forces, loads, supports, { vw: 520 });
 
   const RyA = res.R["A"][1] / 1000;
   const RyG = res.R["G"][1] / 1000;
-  document.getElementById("s11_rx").textContent = `${Math.abs(res.R["A"][0]/1000).toFixed(2)} kN (→)`;
+  document.getElementById("s11_rx").textContent = `${Math.abs(res.R["A"][0] / 1000).toFixed(2)} kN (→)`;
   document.getElementById("s11_ry").textContent = `${RyA.toFixed(2)} kN (↑)`;
   document.getElementById("s11_rg").textContent = `${RyG.toFixed(2)} kN (↑)`;
   document.getElementById("steps1_1").innerHTML = `
-    <li>Total downward load = 5(${P}) = ${(5*P).toFixed(2)} kN</li>
-    <li>Symmetry: Ay = Gy = ${((5*P)/2).toFixed(2)} kN</li>
+    <li>Geometry: Span L = ${L.toFixed(2)} m (4 panels × ${dx.toFixed(2)} m), Height = ${h.toFixed(2)} m</li>
+    <li>Total downward load = 5(${P}) = ${(5 * P).toFixed(2)} kN</li>
+    <li>Symmetry: Ay = Gy = ${((5 * P) / 2).toFixed(2)} kN</li>
     <li>ΣF<sub>x</sub> = 0 ⇒ Ax = 0.00 kN</li>
   `;
   renderExtraTable("table1_1", elems, res.forces);
@@ -1369,11 +1426,20 @@ function solveSolver12() {
   const pInner = parseFloat(document.getElementById("s12_pInner").value) || 0;
   const pCenter = parseFloat(document.getElementById("s12_pCenter").value) || 0;
   const h = parseFloat(document.getElementById("s12_height").value) || 6;
+  let L = parseFloat(document.getElementById("s12_span").value) || 10.8;
+  if (L < 0.5) L = 0.5;
+  const dx = L / 6; // 6 panels
+  document.getElementById("s12_panel").value = dx.toFixed(2);
 
   const nodes = {
-    A: [0, 0], B: [1.8, h*0.3333], C: [3.6, h*0.6667], D: [5.4, h],
-    E: [7.2, h*0.6667], F: [9.0, h*0.3333], G: [10.8, 0],
-    H: [3.6, 0], J: [5.4, 0], L: [7.2, 0]
+    A: [0, 0],
+    B: [dx, h * 0.3333],
+    C: [2 * dx, h * 0.6667],
+    D: [3 * dx, h],
+    E: [4 * dx, h * 0.6667],
+    F: [5 * dx, h * 0.3333],
+    G: [6 * dx, 0],
+    H: [2 * dx, 0], J: [3 * dx, 0], L: [4 * dx, 0]
   };
   const elems = [
     ["A","B"],["B","C"],["C","D"],["D","E"],["E","F"],["F","G"],
@@ -1387,12 +1453,12 @@ function solveSolver12() {
   };
   const supports = { A: { fixX: true, fixY: true }, G: { fixX: false, fixY: true } };
 
-  const res = solveTrussCore(nodes, elems, loads, supports);
-  drawExtra("svg1_2", nodes, elems, res.forces, loads, supports);
+  const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
+  drawExtra("svg1_2", nodes, elems, res.forces, loads, supports, { vw: 620 });
 
   const RyA = res.R["A"][1] / 1000;
   const RyG = res.R["G"][1] / 1000;
-  document.getElementById("s12_rx").textContent = `${Math.abs(res.R["A"][0]/1000).toFixed(2)} kN (→)`;
+  document.getElementById("s12_rx").textContent = `${Math.abs(res.R["A"][0] / 1000).toFixed(2)} kN (→)`;
   document.getElementById("s12_ry").textContent = `${RyA.toFixed(2)} kN (↑)`;
   document.getElementById("s12_rg").textContent = `${RyG.toFixed(2)} kN (↑)`;
 
@@ -1401,32 +1467,40 @@ function solveSolver12() {
   const fEG = res.forces["E-G"] || 0;
 
   document.getElementById("steps1_2").innerHTML = `
-    <li>Total downward load = 4(${pOuter}) + 2(${pInner}) + ${pCenter} = ${(4*pOuter + 2*pInner + pCenter).toFixed(2)} kN</li>
-    <li>Symmetry: Ay = Gy = ${((4*pOuter + 2*pInner + pCenter)/2).toFixed(2)} kN</li>
+    <li>Geometry: Span L = ${L.toFixed(2)} m (6 panels × ${dx.toFixed(2)} m), Height = ${h.toFixed(2)} m</li>
+    <li>Total downward load = 4(${pOuter}) + 2(${pInner}) + ${pCenter} = ${(4 * pOuter + 2 * pInner + pCenter).toFixed(2)} kN</li>
+    <li>Symmetry: Ay = Gy = ${((4 * pOuter + 2 * pInner + pCenter) / 2).toFixed(2)} kN</li>
     <li>Key members: DF = ${Math.abs(fDF).toFixed(2)} kN, DG = ${Math.abs(fDG).toFixed(2)} kN, EG = ${Math.abs(fEG).toFixed(2)} kN</li>
   `;
   renderExtraTable("table1_2", elems, res.forces);
 }
 
-/* ---------- SOLVER 1.3 (IMAGE 3 - Fig 3.47) FIXED ---------- */
+/* ---------- SOLVER 1.3 (IMAGE 3 - Fig 3.47) ---------- */
 function solveSolver13() {
   const pEnd = parseFloat(document.getElementById("s13_pEnd").value) || 0;
   const pInner = parseFloat(document.getElementById("s13_pInner").value) || 0;
   const pCenter = parseFloat(document.getElementById("s13_pCenter").value) || 0;
   const h = parseFloat(document.getElementById("s13_height").value) || 20;
+  let L = parseFloat(document.getElementById("s13_span").value) || 50;
+  if (L < 0.5) L = 0.5;
 
-  // Fig 3.47: A(0,0), F(10,0), G(25,0), H(40,0), E(50,0); B(10,h/2), C(25,h), D(40,h/2)
-  // 13 members: AB, BC, CD, DE | AF, FG, GH, HE | BF, CG, DH (verticals) | BG, DG (diagonals)
-  // Supports: ONLY A (Pin) and E (Roller) — NO roller at G!
+  // Original spacing ratio 10 : 15 : 15 : 10 (total 50)
+  const s1 = L * 0.2, s2 = L * 0.3, s3 = L * 0.3, s4 = L * 0.2;
+  const xF = s1;
+  const xG = s1 + s2;
+  const xH = s1 + s2 + s3;
+  const xE = L;
+  document.getElementById("s13_panel").value = `${s1.toFixed(1)}–${s2.toFixed(1)}–${s3.toFixed(1)}–${s4.toFixed(1)}`;
+
   const nodes = {
-    A: [0, 0], F: [10, 0], G: [25, 0], H: [40, 0], E: [50, 0],
-    B: [10, h*0.5], C: [25, h], D: [40, h*0.5]
+    A: [0, 0], F: [xF, 0], G: [xG, 0], H: [xH, 0], E: [xE, 0],
+    B: [xF, h * 0.5], C: [xG, h], D: [xH, h * 0.5]
   };
   const elems = [
-    ["A","B"],["B","C"],["C","D"],["D","E"], // 4 rafters
-    ["A","F"],["F","G"],["G","H"],["H","E"], // 4 bottom chord
-    ["B","F"],["C","G"],["D","H"],           // 3 verticals
-    ["B","G"],["D","G"]                      // 2 diagonals inward to G
+    ["A","B"],["B","C"],["C","D"],["D","E"],
+    ["A","F"],["F","G"],["G","H"],["H","E"],
+    ["B","F"],["C","G"],["D","H"],
+    ["B","G"],["D","G"]
   ];
   const loads = {
     A: { fx: 0, fy: -pEnd },
@@ -1440,18 +1514,19 @@ function solveSolver13() {
     E: { fixX: false, fixY: true }
   };
 
-  const res = solveTrussCore(nodes, elems, loads, supports);
-  drawExtra("svg1_3", nodes, elems, res.forces, loads, supports);
+  const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
+  drawExtra("svg1_3", nodes, elems, res.forces, loads, supports, { vw: 520 });
 
   const RyA = res.R["A"][1] / 1000;
   const RyE = res.R["E"][1] / 1000;
-  document.getElementById("s13_rx").textContent = `${Math.abs(res.R["A"][0]/1000).toFixed(2)} kN (→)`;
+  document.getElementById("s13_rx").textContent = `${Math.abs(res.R["A"][0] / 1000).toFixed(2)} kN (→)`;
   document.getElementById("s13_ry").textContent = `${RyA.toFixed(2)} kN (↑)`;
   document.getElementById("s13_re").textContent = `${RyE.toFixed(2)} kN (↑)`;
 
   document.getElementById("steps1_3").innerHTML = `
-    <li>Total downward load = 2(${pEnd}) + 2(${pInner}) + ${pCenter} = ${(2*pEnd + 2*pInner + pCenter).toFixed(2)} kN</li>
-    <li>Symmetry: Ay = Ey = ${((2*pEnd + 2*pInner + pCenter)/2).toFixed(2)} kN</li>
+    <li>Geometry: Span L = ${L.toFixed(2)} m (spacings ${s1.toFixed(1)}–${s2.toFixed(1)}–${s3.toFixed(1)}–${s4.toFixed(1)} m), Height = ${h.toFixed(2)} m</li>
+    <li>Total downward load = 2(${pEnd}) + 2(${pInner}) + ${pCenter} = ${(2 * pEnd + 2 * pInner + pCenter).toFixed(2)} kN</li>
+    <li>Symmetry: Ay = Ey = ${((2 * pEnd + 2 * pInner + pCenter) / 2).toFixed(2)} kN</li>
     <li>ΣF<sub>x</sub> = 0 ⇒ Ax = 0.00 kN</li>
     <li>Members: 4 rafters + 4 bottom + 3 verticals + 2 diagonals (BG, DG) = 13 members</li>
   `;
