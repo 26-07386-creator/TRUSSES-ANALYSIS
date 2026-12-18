@@ -569,7 +569,7 @@
     <table class="member-table" id="table1_2"></table>
   </div>
 
-  <!-- SOLVER 1.3 (WALL CANTILEVER — EXACT IMAGE, TWO WALL PINS) -->
+  <!-- SOLVER 1.3 (WALL CANTILEVER — EXACT IMAGE) -->
   <div class="card">
     <h2>Solver 1.3: Wall Cantilever Truss</h2>
     <div class="badge">Image 3 — Wall cantilever: A(0,5), B(0,0); C(3,5), D(3,2.5); E(6,5), F(6,1.25); G(9,5), H(9,2.5); J(12,5); 4 × 20 kN downward at C, E, G, J; spacing 3 m; height 5 m; 13 members; Pin at A &amp; Pin at B (wall)</div>
@@ -616,8 +616,8 @@
         <div class="r-value" id="s13_ry">80.00 kN (↑)</div>
       </div>
       <div class="result-card">
-        <div class="r-label">Horizontal Reaction at B (Bx)</div>
-        <div class="r-value" id="s13_re">240.00 kN (→)</div>
+        <div class="r-label">Vertical Reaction at B (By)</div>
+        <div class="r-value" id="s13_re">0.00 kN (↑)</div>
       </div>
     </div>
 
@@ -1287,7 +1287,7 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
 
   let s = "";
 
-  // Panel dimension line at top (for cantilever/wall)
+  // Panel dimension line at top
   if (meta.panelsTop && meta.panelDx) {
     const dimY = 26;
     const topXs = [...new Set(nodeList.filter(([id, p]) => Math.abs(p[1] - maxY) < 1e-6).map(([id, p]) => p[0]))].sort((a, b) => a - b);
@@ -1329,20 +1329,24 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
     s += `<text x="${hx - 8}" y="${(yTop + yBot) / 2}" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="end">H = ${h.toFixed(2)} m</text>`;
   }
 
-  // BOTH WALL PINS (naka-dikit sa wall, walang roller)
+  // WALL SUPPORT: pin triangle naka-dikit sa wall (pareho sa A at B)
   if (meta.wallWall) {
     const xWallNode = toX(minX);
-    const xw = xWallNode - 8;
-    const drawWallBlock = (yy) => {
-      s += `<rect x="${xw - 18}" y="${yy - 16}" width="18" height="32" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>`;
-      s += `<line x1="${xw - 16}" y1="${yy - 11}" x2="${xw - 3}" y2="${yy + 7}" stroke="#64748b" stroke-width="1"/>`;
-      s += `<line x1="${xw - 16}" y1="${yy - 1}" x2="${xw - 3}" y2="${yy + 17}" stroke="#64748b" stroke-width="1"/>`;
-    };
+    const xw = xWallNode - 9;
     const yA = toY(nodes.A[1]), yB = toY(nodes.B[1]);
-    // Pin A: triangle naka-dikit sa wall
+
+    // wall block (brown/gray) sa kaliwa
+    const drawWallBlock = (yy) => {
+      s += `<rect x="${xw - 16}" y="${yy - 15}" width="16" height="30" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3"/>`;
+      s += `<line x1="${xw - 14}" y1="${yy - 10}" x2="${xw - 3}" y2="${yy + 8}" stroke="#94a3b8" stroke-width="1"/>`;
+      s += `<line x1="${xw - 14}" y1="${yy + 2}" x2="${xw - 3}" y2="${yy + 16}" stroke="#94a3b8" stroke-width="1"/>`;
+    };
+
+    // Pin A: triangle
     s += `<polygon points="${xWallNode - 1},${yA} ${xw},${yA - 9} ${xw},${yA + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
     drawWallBlock(yA);
-    // Pin B: triangle naka-dikit sa wall
+
+    // Pin B: triangle (parehong pin, walang roller)
     s += `<polygon points="${xWallNode - 1},${yB} ${xw},${yB - 9} ${xw},${yB + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
     drawWallBlock(yB);
   }
@@ -1512,7 +1516,7 @@ function solveSolver12() {
   renderExtraTable("table1_2", elems, res.forces);
 }
 
-/* ---------- SOLVER 1.3: WALL CANTILEVER (EXACT IMAGE, TWO WALL PINS) ---------- */
+/* ---------- SOLVER 1.3: WALL CANTILEVER (EXACT IMAGE) ---------- */
 function solveSolver13() {
   const P = parseFloat(document.getElementById("s13_load").value) || 20;
   const h = parseFloat(document.getElementById("s13_height").value) || 5;
@@ -1523,7 +1527,7 @@ function solveSolver13() {
 
   // EXACT IMAGE GEOMETRY:
   // Top chord: A(0,h) - C(dx,h) - E(2dx,h) - G(3dx,h) - J(4dx,h)
-  // Bottom chord (inclined): B(0,0) - D(dx, h/2) - F(2dx, h/4) - H(3dx, h/2) - J(4dx,h)
+  // Bottom chord: B(0,0) - D(dx, h/2) - F(2dx, h/4) - H(3dx, h/2) - J(4dx,h)
   // Verticals: A-B, C-D, E-F, G-H
   // Diagonals: A-D, E-H
   const nodes = {
@@ -1558,7 +1562,7 @@ function solveSolver13() {
   const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
   drawExtra("svg1_3", nodes, elems, res.forces, loads, supports, {
     vw: 560, vh: 340,
-    padL: 85, padR: 55, padT: 65, padB: 60,
+    padL: 95, padR: 55, padT: 65, padB: 60,
     panelsTop: true,
     panelDx: dx,
     heightLeft: true,
