@@ -49,7 +49,6 @@
     margin-bottom: 16px;
   }
 
-  /* Template selector row */
   .tpl-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -73,7 +72,6 @@
     color: #facc15;
   }
 
-  /* Toolbar */
   .sim-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -104,7 +102,6 @@
     border-color: #f59e0b;
   }
 
-  /* Main 2-column layout matching screenshot */
   .top-grid {
     display: grid;
     grid-template-columns: 1.2fr 0.8fr;
@@ -122,7 +119,7 @@
   }
   svg#trussSvg {
     width: 100%;
-    height: 330px;
+    height: 340px;
     display: block;
     cursor: crosshair;
     user-select: none;
@@ -133,7 +130,6 @@
     margin-top: 4px;
   }
 
-  /* 2x2 Input grid */
   .inputs-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -155,7 +151,6 @@
     color: #0f172a;
   }
 
-  /* Dark Joint Inspector & Structure Check panel (like MechSimulator) */
   .inspector-panel {
     background: #0d1424;
     border: 1px solid #1e293b;
@@ -268,7 +263,6 @@
   }
   .kv-row strong { color: #f8fafc; }
 
-  /* Step-by-Step box */
   .steps-box {
     background: #f8fafc;
     border-left: 4px solid #0b1d3a;
@@ -291,7 +285,6 @@
     font-family: "Consolas", "Courier New", monospace;
   }
 
-  /* 3 Dark Navy Result Cards with Yellow Numbers */
   .results-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -347,7 +340,6 @@
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
     <div class="badge">Source: Lecture Example — Pratt, Howe, Warren, K-Truss, Roofs &amp; Wall Cantilever</div>
 
-    <!-- Template Buttons -->
     <div class="tpl-row">
       <button class="tpl-btn" data-tpl="warren" onclick="selectTemplate('warren')">Warren</button>
       <button class="tpl-btn active" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
@@ -359,7 +351,6 @@
       <button class="tpl-btn" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
     </div>
 
-    <!-- Full Toolbar (Select / Member / Support / Load / Erase / Reset) -->
     <div class="sim-toolbar">
       <div class="tool-group">
         <button class="tool-btn active" id="btnSelect" onclick="setTool('select')">↖ Select</button>
@@ -374,10 +365,9 @@
       </div>
     </div>
 
-    <!-- Left Diagram + Right Inputs & Joint Inspector -->
     <div class="top-grid">
       <div class="diagram-box">
-        <svg id="trussSvg" viewBox="0 0 500 330" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="trussSvg" viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="sign-note">Sign Convention: +right, +up; +tension, -compression</div>
       </div>
 
@@ -401,7 +391,6 @@
           </div>
         </div>
 
-        <!-- Joint Inspector -->
         <div class="inspector-panel">
           <div class="side-title" id="inspectorTitle">JOINT INSPECTOR (SELECT A JOINT)</div>
           <div class="joint-grid">
@@ -451,13 +440,11 @@
       </div>
     </div>
 
-    <!-- Step-by-step box -->
     <div class="steps-box">
       <h3>Step-by-Step Equilibrium Calculation</h3>
       <ul id="stepList"><li>Computing...</li></ul>
     </div>
 
-    <!-- 3 Result Cards -->
     <div class="results-grid">
       <div class="result-card">
         <div class="r-label">Horizontal Reaction at A (Ax)</div>
@@ -766,6 +753,12 @@ function solveAndDraw(model) {
   let K = Array.from({ length: ndof }, () => Array(ndof).fill(0));
   let F = Array(ndof).fill(0);
 
+  // LOAD DIRECTION CONVENTION:
+  // 90 deg = downward (-Y in world / +Y in SVG)
+  // -90/270 deg = upward (+Y world)
+  // 0 deg = right (+X world)
+  // 180 deg = left (-X world)
+  // So world Fx = F * cos(rad), world Fy = -F * sin(rad)
   nodeIds.forEach(id => {
     const n = model.nodes[id];
     if (n.load && n.load.mag !== 0) {
@@ -885,15 +878,14 @@ function drawSvg(svg, model, forcesList, R, idx) {
 
   const padL = 65, padR = 55, padT = 65, padB = 75;
   const areaW = 500 - padL - padR;
-  const areaH = 330 - padT - padB;
+  const areaH = 340 - padT - padB;
   const scale = Math.min(areaW / w, areaH / h);
 
   const toX = x => padL + (x - minX) * scale + (areaW - w * scale) / 2;
-  const toY = y => 330 - padB - (y - minY) * scale;
+  const toY = y => 340 - padB - (y - minY) * scale;
 
   let s = "";
 
-  // Axes
   s += `
     <line x1="25" y1="25" x2="25" y2="85" stroke="#64748b" stroke-width="1.4"/>
     <line x1="25" y1="85" x2="55" y2="85" stroke="#64748b" stroke-width="1.4"/>
@@ -946,23 +938,32 @@ function drawSvg(svg, model, forcesList, R, idx) {
       s += `<circle cx="${sx+6}" cy="${sy+19}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
     }
 
+    // DYNAMIC LOAD ARROW (CORRECT DIRECTION):
+    // 90 deg = downward (+Y in SVG)
+    // -90/270 deg = upward (-Y in SVG)
+    // 0 deg = right (+X in SVG)
+    // 180 deg = left (-X in SVG)
+    // So in SVG coordinates:
+    //   dirX_svg = cos(rad)
+    //   dirY_svg = sin(rad)   <-- because 90 deg gives +1 -> DOWNWARD in SVG!
     if (n.load && n.load.mag !== 0) {
       const rad = n.load.angle * Math.PI / 180;
-      const dirX = Math.cos(rad);
-      const dirY = Math.sin(rad);
-      const arrowLen = 38;
+      const dirX = Math.cos(rad);   // +right
+      const dirY = Math.sin(rad);   // 90 deg => +1 => downward in SVG!
+
+      const arrowLen = 42;
       const tailX = sx - dirX * arrowLen;
       const tailY = sy - dirY * arrowLen;
 
       const px = -dirY, py = dirX;
-      const h1x = sx - dirX * 9 + px * 4;
-      const h1y = sy - dirY * 9 + py * 4;
-      const h2x = sx - dirX * 9 - px * 4;
-      const h2y = sy - dirY * 9 - py * 4;
+      const h1x = sx - dirX * 10 + px * 5;
+      const h1y = sy - dirY * 10 + py * 5;
+      const h2x = sx - dirX * 10 - px * 5;
+      const h2y = sy - dirY * 10 - py * 5;
 
       s += `<line x1="${tailX}" y1="${tailY}" x2="${sx}" y2="${sy}" stroke="#dc2626" stroke-width="2.5"/>`;
       s += `<polygon points="${sx},${sy} ${h1x},${h1y} ${h2x},${h2y}" fill="#dc2626"/>`;
-      s += `<text x="${tailX - dirX * 5}" y="${tailY - dirY * 5 - 8}" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">P (${n.load.mag} kN)</text>`;
+      s += `<text x="${tailX - dirX * 6}" y="${tailY - dirY * 6 - 8}" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">P (${n.load.mag} kN) @ ${n.load.angle}°</text>`;
     }
 
     if (isSel) s += `<circle cx="${sx}" cy="${sy}" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
@@ -1063,7 +1064,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!activeModel) return;
     const rect = svg.getBoundingClientRect();
     const clickX = ((e.clientX - rect.left) / rect.width) * 500;
-    const clickY = ((e.clientY - rect.top) / rect.height) * 330;
+    const clickY = ((e.clientY - rect.top) / rect.height) * 340;
 
     const nodeList = Object.values(activeModel.nodes);
     const xs = nodeList.map(n => n.x), ys = nodeList.map(n => n.y);
@@ -1072,10 +1073,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
     const padL = 65, padR = 55, padT = 65, padB = 75;
     const areaW = 500 - padL - padR;
-    const areaH = 330 - padT - padB;
+    const areaH = 340 - padT - padB;
     const scale = Math.min(areaW / w, areaH / h);
     const toX = x => padL + (x - minX) * scale + (areaW - w * scale) / 2;
-    const toY = y => 330 - padB - (y - minY) * scale;
+    const toY = y => 340 - padB - (y - minY) * scale;
 
     let hitNode = null;
     let minDist = 22;
@@ -1110,7 +1111,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         const newId = Math.max(0, ...Object.keys(activeModel.nodes).map(Number)) + 1;
         const wx = (clickX - padL) / scale + minX;
-        const wy = (330 - padB - clickY) / scale + minY;
+        const wy = (340 - padB - clickY) / scale + minY;
         activeModel.nodes[newId] = {
           id: newId,
           x: Math.round(wx * 2) / 2,
@@ -1128,8 +1129,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (hitNode) {
       selectedNodeId = hitNode.id;
-      if (currentTool === "load" && !hitNode.load) {
-        hitNode.load = { mag: getNum("loadP", 10), angle: 90 };
+      if (currentTool === "load") {
+        const curMag = hitNode.load ? hitNode.load.mag : getNum("loadP", 10);
+        const curAng = hitNode.load ? hitNode.load.angle : 90;
+        hitNode.load = { mag: curMag, angle: curAng };
       } else if (currentTool === "support" && !hitNode.support) {
         hitNode.support = "pin";
       }
