@@ -506,37 +506,33 @@
     <table class="member-table" id="table1_1"></table>
   </div>
 
-  <!-- SOLVER 1.2 (EXACT PARALLEL-CHORD ROOF TRUSS FROM IMAGE, kN) -->
+  <!-- SOLVER 1.2 (EXACT IMAGE — 4 PANELS @ 10 ft, 7.5 ft HEIGHT, 36 KIPS -> kN) -->
   <div class="card">
-    <h2>Solver 1.2: Roof Truss — Parallel Chord (kN)</h2>
-    <div class="badge">Image 2 — 6 panels × 8 ft (14.63 m), Height = 6 ft (1.83 m), 4.5 ft (1.37 m) web; 0.8 kip = 3.56 kN, 1.6 kip = 7.12 kN; Pin A &amp; Roller L</div>
+    <h2>Solver 1.2: Parallel-Chord Truss (kN)</h2>
+    <div class="badge">Image 2 — 4 panels × 10 ft (12.192 m); height 7.5 ft (2.286 m); 2 × 36 kips = 160.14 kN at D &amp; F; Pin at A &amp; Roller at H; 13 members</div>
 
     <div class="top-grid">
       <div class="diagram-box">
-        <svg id="svg1_2" class="extra-svg" viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="svg1_2" class="extra-svg" viewBox="0 0 700 340" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="sign-note">Sign Convention: +right, +up; +tension, -compression</div>
       </div>
       <div>
         <div class="inputs-grid">
           <div class="input-group">
-            <label>Outer Load A / L (kN)</label>
-            <input type="number" id="s12_pOuter" value="3.56" step="any" oninput="solveSolver12()">
+            <label>Applied Load P (kN) <em style="font-weight:400;color:#64748b;">(36 kips)</em></label>
+            <input type="number" id="s12_load" value="160.137" step="any" oninput="solveSolver12()">
           </div>
           <div class="input-group">
-            <label>Inner Loads (kN)</label>
-            <input type="number" id="s12_pInner" value="7.12" step="any" oninput="solveSolver12()">
+            <label>Height (m) <em style="font-weight:400;color:#64748b;">(7.5 ft)</em></label>
+            <input type="number" id="s12_height" value="2.286" step="any" oninput="solveSolver12()">
           </div>
           <div class="input-group">
-            <label>Height max (m)</label>
-            <input type="number" id="s12_height" value="1.8288" step="any" oninput="solveSolver12()">
+            <label>Span / Total Length L (m) <em style="font-weight:400;color:#64748b;">(40 ft)</em></label>
+            <input type="number" id="s12_span" value="12.192" step="any" min="0.5" oninput="solveSolver12()">
           </div>
           <div class="input-group">
-            <label>Span / Total Length L (m)</label>
-            <input type="number" id="s12_span" value="14.6304" step="any" min="0.5" oninput="solveSolver12()">
-          </div>
-          <div class="input-group">
-            <label>Panel Spacing (m) <em style="font-weight:400;color:#64748b;">auto</em></label>
-            <input type="number" id="s12_panel" value="2.4384" step="any" readonly style="background:#f1f5f9;color:#475569;">
+            <label>Panel Spacing (m) <em style="font-weight:400;color:#64748b;">(10 ft, auto)</em></label>
+            <input type="number" id="s12_panel" value="3.048" step="any" readonly style="background:#f1f5f9;color:#475569;">
           </div>
         </div>
       </div>
@@ -554,11 +550,11 @@
       </div>
       <div class="result-card">
         <div class="r-label">Reaction at A (Ay)</div>
-        <div class="r-value" id="s12_ry">24.92 kN (↑)</div>
+        <div class="r-value" id="s12_ry">160.14 kN (↑)</div>
       </div>
       <div class="result-card">
-        <div class="r-label">Reaction at L (Ly)</div>
-        <div class="r-value" id="s12_rg">24.92 kN (↑)</div>
+        <div class="r-label">Reaction at H (Hy)</div>
+        <div class="r-value" id="s12_rg">160.14 kN (↑)</div>
       </div>
     </div>
 
@@ -1283,7 +1279,19 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
 
   let s = "";
 
-  if (meta.panelsTop && meta.panelDx) {
+  if (meta.panelsBottom && meta.panelDx) {
+    const dimY = vh - 26;
+    const bottomXs = [...new Set(nodeList.filter(([id, p]) => Math.abs(p[1] - minY) < 1e-6).map(([id, p]) => p[0]))].sort((a, b) => a - b);
+    for (let i = 0; i < bottomXs.length - 1; i++) {
+      const xa = toX(bottomXs[i]), xb = toX(bottomXs[i + 1]);
+      s += `<line x1="${xa}" y1="${dimY}" x2="${xb}" y2="${dimY}" stroke="#334155" stroke-width="1.3"/>`;
+      s += `<line x1="${xa}" y1="${dimY - 5}" x2="${xa}" y2="${dimY + 5}" stroke="#334155" stroke-width="1.3"/>`;
+      s += `<line x1="${xb}" y1="${dimY - 5}" x2="${xb}" y2="${dimY + 5}" stroke="#334155" stroke-width="1.3"/>`;
+      s += `<polygon points="${xa + 1},${dimY} ${xa + 7},${dimY - 3} ${xa + 7},${dimY + 3}" fill="#334155"/>`;
+      s += `<polygon points="${xb - 1},${dimY} ${xb - 7},${dimY - 3} ${xb - 7},${dimY + 3}" fill="#334155"/>`;
+      s += `<text x="${(xa + xb) / 2}" y="${dimY + 14}" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">${meta.panelDx.toFixed(3)} m</text>`;
+    }
+  } else if (meta.panelsTop && meta.panelDx) {
     const dimY = 26;
     const topXs = [...new Set(nodeList.filter(([id, p]) => Math.abs(p[1] - maxY) < 1e-6).map(([id, p]) => p[0]))].sort((a, b) => a - b);
     for (let i = 0; i < topXs.length - 1; i++) {
@@ -1294,20 +1302,6 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
       s += `<polygon points="${xa + 1},${dimY} ${xa + 7},${dimY - 3} ${xa + 7},${dimY + 3}" fill="#334155"/>`;
       s += `<polygon points="${xb - 1},${dimY} ${xb - 7},${dimY - 3} ${xb - 7},${dimY + 3}" fill="#334155"/>`;
       s += `<text x="${(xa + xb) / 2}" y="${dimY - 6}" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">${meta.panelDx.toFixed(1)} m</text>`;
-    }
-    const xWall = toX(minX);
-    s += `<line x1="${xWall}" y1="${dimY - 5}" x2="${xWall}" y2="${toY(maxY)}" stroke="#94a3b8" stroke-width="1"/>`;
-  } else if (meta.panelsBottom && meta.panelDx) {
-    const dimY = vh - 26;
-    const bottomXs = [...new Set(nodeList.filter(([id, p]) => Math.abs(p[1] - minY) < 1e-6).map(([id, p]) => p[0]))].sort((a, b) => a - b);
-    for (let i = 0; i < bottomXs.length - 1; i++) {
-      const xa = toX(bottomXs[i]), xb = toX(bottomXs[i + 1]);
-      s += `<line x1="${xa}" y1="${dimY}" x2="${xb}" y2="${dimY}" stroke="#334155" stroke-width="1.3"/>`;
-      s += `<line x1="${xa}" y1="${dimY - 5}" x2="${xa}" y2="${dimY + 5}" stroke="#334155" stroke-width="1.3"/>`;
-      s += `<line x1="${xb}" y1="${dimY - 5}" x2="${xb}" y2="${dimY + 5}" stroke="#334155" stroke-width="1.3"/>`;
-      s += `<polygon points="${xa + 1},${dimY} ${xa + 7},${dimY - 3} ${xa + 7},${dimY + 3}" fill="#334155"/>`;
-      s += `<polygon points="${xb - 1},${dimY} ${xb - 7},${dimY - 3} ${xb - 7},${dimY + 3}" fill="#334155"/>`;
-      s += `<text x="${(xa + xb) / 2}" y="${dimY + 14}" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">${meta.panelDx.toFixed(1)} m</text>`;
     }
   } else {
     const spanY = vh - 26;
@@ -1332,7 +1326,7 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
     s += `<line x1="${hx}" y1="${yTop}" x2="${hx}" y2="${yBot}" stroke="#7c3aed" stroke-width="1.4"/>`;
     s += `<line x1="${hx - 5}" y1="${yTop}" x2="${hx + 5}" y2="${yTop}" stroke="#7c3aed" stroke-width="1.4"/>`;
     s += `<line x1="${hx - 5}" y1="${yBot}" x2="${hx + 5}" y2="${yBot}" stroke="#7c3aed" stroke-width="1.4"/>`;
-    s += `<text x="${hx - 8}" y="${(yTop + yBot) / 2}" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="end">H = ${h.toFixed(2)} m</text>`;
+    s += `<text x="${hx - 8}" y="${(yTop + yBot) / 2}" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="end">H = ${h.toFixed(3)} m</text>`;
   }
 
   if (meta.wallWall) {
@@ -1386,7 +1380,7 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
       const P = Math.abs(loads[id].fy);
       s += `<line x1="${sx}" y1="${sy - 36}" x2="${sx}" y2="${sy - 10}" stroke="#dc2626" stroke-width="2.5"/>`;
       s += `<polygon points="${sx},${sy - 6} ${sx - 5},${sy - 16} ${sx + 5},${sy - 16}" fill="#dc2626"/>`;
-      s += `<text x="${sx}" y="${sy - 42}" font-size="9.5" font-weight="700" fill="#dc2626" text-anchor="middle">${P} kN</text>`;
+      s += `<text x="${sx}" y="${sy - 42}" font-size="9.5" font-weight="700" fill="#dc2626" text-anchor="middle">${P.toFixed(2)} kN</text>`;
     }
     s += `<circle cx="${sx}" cy="${sy}" r="4.5" fill="#0b1d3a"/>`;
     s += `<text x="${sx + 7}" y="${sy - 6}" font-size="11" font-weight="700" fill="#0b1d3a">${id}</text>`;
@@ -1461,109 +1455,71 @@ function solveSolver11() {
   renderExtraTable("table1_1", elems, res.forces);
 }
 
-/* ---------- SOLVER 1.2 (EXACT IMAGE: PARALLEL CHORD, 7 NODES EACH CHORD, 6 PANELS) ---------- */
+/* ---------- SOLVER 1.2: EXACT IMAGE (4 panels @ 10 ft, 7.5 ft height, 36 kips = 160.14 kN) ---------- */
 function solveSolver12() {
-  const pOuter = parseFloat(document.getElementById("s12_pOuter").value) || 3.56;
-  const pInner = parseFloat(document.getElementById("s12_pInner").value) || 7.12;
-  const h = parseFloat(document.getElementById("s12_height").value) || 1.8288;
-  let L = parseFloat(document.getElementById("s12_span").value) || 14.6304;
+  const P = parseFloat(document.getElementById("s12_load").value) || 160.137;
+  const h = parseFloat(document.getElementById("s12_height").value) || 2.286;
+  let L = parseFloat(document.getElementById("s12_span").value) || 12.192;
   if (L < 0.5) L = 0.5;
-  const dx = L / 6;
-  document.getElementById("s12_panel").value = dx.toFixed(4);
+  const dx = L / 4;
+  document.getElementById("s12_panel").value = dx.toFixed(3);
 
-  // EXACT DRAWING: Flat parallel-chord truss (6 panels)
-  // Top chord: A - B - D - F - H - J - L (all at y = 0)
-  // Bottom chord: A - C - E - G - I - K - L (all at y = -h)
-  // Verticals: B-C, D-E, F-G, H-I, J-K
-  // Diagonals: A-C? Wait: look at image:
-  //   A to C (bottom left), B to C (vertical), C to E? no.
-  //   Diagonal from A to C? Yes A is top-left and C is bottom right of panel 1 (slanted).
-  //   B to C vertical. B to E diagonal? Let's follow drawing exactly:
-  //   In each panel:
-  //   1st: A(top) - C(bottom) [diag], B(top) - C(bottom) [vert]
-  //   2nd: B(top) - E(bottom) [diag], D(top) - E(bottom) [vert]
-  //   3rd: D(top) - G(bottom) [diag], F(top) - G(bottom) [vert]
-  //   4th: F(top) - I(bottom) [diag], H(top) - I(bottom) [vert]
-  //   5th: H(top) - K(bottom) [diag], J(top) - K(bottom) [vert]
-  //   6th: J(top) - L(bottom) [diag], K(bottom) - L? K is bottom, L is top right.
-  // Wait: drawing shows diagonals forming a "V" / Warren pattern:
-  //   A-C (down-right), C-B (up-right? no B is top) -> B is above C, so B-C is vertical.
-  //   Actually drawing:
-  //   Panel 1: A at top left, C at bottom (1 dx right). B is top (1 dx right). So A-C diagonal, B-C vertical.
-  //   Panel 2: C to D? D is top (2dx). B to E? E is bottom (2dx). Diagonal B-E, vertical D-E?
-  //   Wait look at image labels: B, D, F, H, J are on TOP chord. C, E, G, I, K are on BOTTOM.
-  //   Web pattern: B-C vertical, D-E vertical, F-G vertical, H-I vertical, J-K vertical.
-  //   Diagonals: A-C (slants down-right), C-D (slants up-right), D-E? no D-E is vertical.
-  //   Diagonals shown: A-C, C-D? no, D is top. In drawing, there is C-D? Let's see:
-  //   Between B and D (top) and C and E (bottom):
-  //   - B to C vertical
-  //   - C to E? bottom chord already C-E
-  //   - B to E diagonal (down-right)
-  //   - D to E vertical
-  //   - E to F? no F top.
-  //   Looking closely at drawing: diagonal goes from B (top) down to E (bottom)? And from D down to E?
-  //   No, the drawing shows:
-  //   Panel 1: A-C (diag), B-C (vert)
-  //   Panel 2: B-E (diag), D-E (vert)
-  //   Panel 3: D-G (diag), F-G (vert)
-  //   Panel 4: F-I (diag), H-I (vert)
-  //   Panel 5: H-K (diag), J-K (vert)
-  //   Panel 6: J-L (diag)
-  //   Bottom chord: A-C-E-G-I-K-L (wait A is top; bottom chord starts at C? No, A-C is diagonal, bottom chord is C-E, E-G, G-I, I-K, K-L)
-  //   Top chord: A-B, B-D, D-F, F-H, H-J, J-L
-  //   So there are 6 panels of top chord and 5 panels of bottom chord + end diagonals A-C and J-L.
-  //   This is a classic Warren/Pratt-style with inclined ends.
-
+  // EXACT GEOMETRY FROM IMAGE:
+  // Top chord (y = h): A(0,h) - B(dx,h) - D(2dx,h) - F(3dx,h) - H(4dx,h)
+  // Bottom chord (y = 0): C(dx,0) - E(2dx,0) - G(3dx,0)
+  // Verticals: B-C, D-E, F-G
+  // Diagonals: A-C, C-D, D-G, G-H
   const nodes = {
-    A: [0, 0],
-    B: [dx, 0], D: [2 * dx, 0], F: [3 * dx, 0], H: [4 * dx, 0], J: [5 * dx, 0], L: [6 * dx, 0],
-    C: [dx, -h], E: [2 * dx, -h], G: [3 * dx, -h], I: [4 * dx, -h], K: [5 * dx, -h]
+    A: [0, h],
+    B: [dx, h],
+    D: [2 * dx, h],
+    F: [3 * dx, h],
+    H: [4 * dx, h],
+    C: [dx, 0],
+    E: [2 * dx, 0],
+    G: [3 * dx, 0]
   };
   const elems = [
     // Top chord
-    ["A","B"], ["B","D"], ["D","F"], ["F","H"], ["H","J"], ["J","L"],
+    ["A","B"], ["B","D"], ["D","F"], ["F","H"],
     // Bottom chord
-    ["C","E"], ["E","G"], ["G","I"], ["I","K"], ["K","L"],
+    ["C","E"], ["E","G"],
     // Verticals
-    ["B","C"], ["D","E"], ["F","G"], ["H","I"], ["J","K"],
+    ["B","C"], ["D","E"], ["F","G"],
     // Diagonals
-    ["A","C"], ["B","E"], ["D","G"], ["F","I"], ["H","K"], ["J","L"]
+    ["A","C"], ["C","D"], ["D","G"], ["G","H"]
   ];
   const loads = {
-    A: { fx: 0, fy: -pOuter },
-    B: { fx: 0, fy: -pInner },
-    D: { fx: 0, fy: -pInner },
-    F: { fx: 0, fy: -pInner },
-    H: { fx: 0, fy: -pInner },
-    J: { fx: 0, fy: -pInner },
-    L: { fx: 0, fy: -pOuter }
+    D: { fx: 0, fy: -P },
+    F: { fx: 0, fy: -P }
   };
   const supports = {
     A: { fixX: true, fixY: true },
-    L: { fixX: false, fixY: true }
+    H: { fixX: false, fixY: true }
   };
 
   const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
   drawExtra("svg1_2", nodes, elems, res.forces, loads, supports, {
-    vw: 760, vh: 340,
-    padL: 55, padR: 65, padT: 75, padB: 95,
+    vw: 700, vh: 340,
+    padL: 65, padR: 75, padT: 75, padB: 95,
     panelsBottom: true,
-    panelDx: dx
+    panelDx: dx,
+    heightRight: true
   });
 
   const RyA = res.R["A"][1] / 1000;
-  const RyL = res.R["L"][1] / 1000;
+  const RyH = res.R["H"][1] / 1000;
   document.getElementById("s12_rx").textContent = `${Math.abs(res.R["A"][0] / 1000).toFixed(2)} kN (→)`;
   document.getElementById("s12_ry").textContent = `${RyA.toFixed(2)} kN (↑)`;
-  document.getElementById("s12_rg").textContent = `${RyL.toFixed(2)} kN (↑)`;
+  document.getElementById("s12_rg").textContent = `${RyH.toFixed(2)} kN (↑)`;
 
-  const totalLoad = 2 * pOuter + 5 * pInner;
+  const totalLoad = 2 * P;
   document.getElementById("steps1_2").innerHTML = `
-    <li>Geometry: Span L = ${L.toFixed(2)} m (6 panels × ${dx.toFixed(2)} m), Height = ${h.toFixed(2)} m</li>
-    <li>Total downward load = 2(${pOuter}) + 5(${pInner}) = ${totalLoad.toFixed(2)} kN</li>
-    <li>Symmetry: Ay = Ly = ${(totalLoad / 2).toFixed(2)} kN</li>
+    <li>Geometry: Span L = ${L.toFixed(3)} m (4 panels × ${dx.toFixed(3)} m), Height = ${h.toFixed(3)} m</li>
+    <li>Loads: 36 kips = ${P.toFixed(2)} kN each at D and F ⇒ total = ${totalLoad.toFixed(2)} kN</li>
+    <li>Symmetry: Ay = Hy = ${(totalLoad / 2).toFixed(2)} kN</li>
     <li>ΣF<sub>x</sub> = 0 ⇒ Ax = 0.00 kN</li>
-    <li>Converted from kips: 0.8 kip = 3.56 kN, 1.6 kip = 7.12 kN (1 kip = 4.44822 kN)</li>
+    <li>Conversion: 1 kip = 4.44822 kN; 10 ft = 3.048 m; 7.5 ft = 2.286 m</li>
   `;
   renderExtraTable("table1_2", elems, res.forces);
 }
