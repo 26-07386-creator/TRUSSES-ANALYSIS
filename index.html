@@ -753,12 +753,6 @@ function solveAndDraw(model) {
   let K = Array.from({ length: ndof }, () => Array(ndof).fill(0));
   let F = Array(ndof).fill(0);
 
-  // LOAD DIRECTION CONVENTION:
-  // 90 deg = downward (-Y in world / +Y in SVG)
-  // -90/270 deg = upward (+Y world)
-  // 0 deg = right (+X world)
-  // 180 deg = left (-X world)
-  // So world Fx = F * cos(rad), world Fy = -F * sin(rad)
   nodeIds.forEach(id => {
     const n = model.nodes[id];
     if (n.load && n.load.mag !== 0) {
@@ -915,41 +909,32 @@ function drawSvg(svg, model, forcesList, R, idx) {
     s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>`;
   });
 
-  if (currentTemplate === "cantilever") {
-    [1, 2].forEach(id => {
-      const nd = nodes[id];
-      if (!nd) return;
-      const x = toX(nd.x), y = toY(nd.y);
-      s += `<line x1="${x-10}" y1="${y-18}" x2="${x-10}" y2="${y+18}" stroke="#c084fc" stroke-width="2.5"/>`;
-      s += `<polygon points="${x},${y} ${x-10},${y-10} ${x-10},${y+10}" fill="none" stroke="#c084fc" stroke-width="1.6"/>`;
-    });
-  }
-
+  // Draw supports BELOW the joint circles so joint click target stays on top
   nodeList.forEach(n => {
     const sx = toX(n.x), sy = toY(n.y);
-    const isSel = selectedNodeId === n.id;
-
     if (n.support === "pin" && currentTemplate !== "cantilever") {
-      s += `<polygon points="${sx},${sy} ${sx-11},${sy+18} ${sx+11},${sy+18}" fill="none" stroke="#0f172a" stroke-width="2"/>`;
-      s += `<line x1="${sx-14}" y1="${sy+18}" x2="${sx+14}" y2="${sy+18}" stroke="#0f172a" stroke-width="2"/>`;
-    } else if (n.support === "roller") {
-      s += `<polygon points="${sx},${sy} ${sx-10},${sy+15} ${sx+10},${sy+15}" fill="none" stroke="#0f172a" stroke-width="2"/>`;
-      s += `<circle cx="${sx-6}" cy="${sy+19}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
-      s += `<circle cx="${sx+6}" cy="${sy+19}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
+      s += `<polygon points="${sx},${sy+4} ${sx-11},${sy+20} ${sx+11},${sy+20}" fill="none" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<line x1="${sx-14}" y1="${sy+20}" x2="${sx+14}" y2="${sy+20}" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<text x="${sx}" y="${sy+32}" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">Pin</text>`;
+    } else if (n.support === "roller" && currentTemplate !== "cantilever") {
+      s += `<polygon points="${sx},${sy+4} ${sx-10},${sy+17} ${sx+10},${sy+17}" fill="none" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<circle cx="${sx-6}" cy="${sy+21}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
+      s += `<circle cx="${sx+6}" cy="${sy+21}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
+      s += `<text x="${sx}" y="${sy+33}" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">Roller</text>`;
     }
+    if (currentTemplate === "cantilever" && (n.label === "W1" || n.label === "W2")) {
+      s += `<line x1="${sx-10}" y1="${sy-18}" x2="${sx-10}" y2="${sy+18}" stroke="#c084fc" stroke-width="2.5"/>`;
+      s += `<polygon points="${sx},${sy} ${sx-10},${sy-10} ${sx-10},${sy+10}" fill="none" stroke="#c084fc" stroke-width="1.6"/>`;
+    }
+  });
 
-    // DYNAMIC LOAD ARROW (CORRECT DIRECTION):
-    // 90 deg = downward (+Y in SVG)
-    // -90/270 deg = upward (-Y in SVG)
-    // 0 deg = right (+X in SVG)
-    // 180 deg = left (-X in SVG)
-    // So in SVG coordinates:
-    //   dirX_svg = cos(rad)
-    //   dirY_svg = sin(rad)   <-- because 90 deg gives +1 -> DOWNWARD in SVG!
+  // Draw loads
+  nodeList.forEach(n => {
+    const sx = toX(n.x), sy = toY(n.y);
     if (n.load && n.load.mag !== 0) {
       const rad = n.load.angle * Math.PI / 180;
-      const dirX = Math.cos(rad);   // +right
-      const dirY = Math.sin(rad);   // 90 deg => +1 => downward in SVG!
+      const dirX = Math.cos(rad);
+      const dirY = Math.sin(rad); // 90 deg => +1 => downward in SVG
 
       const arrowLen = 42;
       const tailX = sx - dirX * arrowLen;
@@ -965,10 +950,17 @@ function drawSvg(svg, model, forcesList, R, idx) {
       s += `<polygon points="${sx},${sy} ${h1x},${h1y} ${h2x},${h2y}" fill="#dc2626"/>`;
       s += `<text x="${tailX - dirX * 6}" y="${tailY - dirY * 6 - 8}" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">P (${n.load.mag} kN) @ ${n.load.angle}°</text>`;
     }
+  });
 
-    if (isSel) s += `<circle cx="${sx}" cy="${sy}" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
-    s += `<circle cx="${sx}" cy="${sy}" r="5" fill="#0b1d3a"/>`;
-    s += `<text x="${sx+7}" y="${sy-6}" font-size="11" font-weight="700" fill="#0b1d3a">${n.label}</text>`;
+  // Draw joints ON TOP with big invisible click target (r=20)
+  nodeList.forEach(n => {
+    const sx = toX(n.x), sy = toY(n.y);
+    const isSel = selectedNodeId === n.id;
+
+    s += `<circle cx="${sx}" cy="${sy}" r="20" fill="transparent" style="cursor:pointer;" data-joint="${n.id}"/>`;
+    if (isSel) s += `<circle cx="${sx}" cy="${sy}" r="11" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
+    s += `<circle cx="${sx}" cy="${sy}" r="5.5" fill="#f59e0b" stroke="#0b1d3a" stroke-width="1.5" style="pointer-events:none;"/>`;
+    s += `<text x="${sx+8}" y="${sy-7}" font-size="11" font-weight="700" fill="#0b1d3a" style="pointer-events:none;">${n.label}</text>`;
   });
 
   svg.innerHTML = s;
@@ -1062,6 +1054,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   svg.addEventListener("click", (e) => {
     if (!activeModel) return;
+
+    // Use data-joint attribute if clicked directly on transparent circle
+    const targetJoint = e.target.getAttribute("data-joint");
+    if (targetJoint) {
+      const id = parseInt(targetJoint);
+      selectOrApplyJoint(id);
+      return;
+    }
+
+    // Fallback: calculate nearest joint from click coords
     const rect = svg.getBoundingClientRect();
     const clickX = ((e.clientX - rect.left) / rect.width) * 500;
     const clickY = ((e.clientY - rect.top) / rect.height) * 340;
@@ -1079,71 +1081,62 @@ document.addEventListener("DOMContentLoaded", () => {
     const toY = y => 340 - padB - (y - minY) * scale;
 
     let hitNode = null;
-    let minDist = 22;
+    let minDist = 25;
     nodeList.forEach(n => {
       const d = Math.hypot(toX(n.x) - clickX, toY(n.y) - clickY);
       if (d < minDist) { minDist = d; hitNode = n; }
     });
 
-    if (currentTool === "erase" && hitNode) {
-      delete activeModel.nodes[hitNode.id];
-      activeModel.elems = activeModel.elems.filter(el => el.ni !== hitNode.id && el.nj !== hitNode.id);
-      solveAndDraw(activeModel);
-      updateJointInspector();
-      return;
-    }
-
-    if (currentTool === "member") {
-      if (hitNode) {
-        if (!pendingMemberNode) {
-          pendingMemberNode = hitNode.id;
-          selectedNodeId = hitNode.id;
-          updateJointInspector();
-          solveAndDraw(activeModel);
-        } else {
-          const ni = pendingMemberNode, nj = hitNode.id;
-          if (ni !== nj && !activeModel.elems.some(el => (el.ni === ni && el.nj === nj) || (el.ni === nj && el.nj === ni))) {
-            activeModel.elems.push({ ni, nj });
-          }
-          pendingMemberNode = null;
-          solveAndDraw(activeModel);
-        }
-      } else {
-        const newId = Math.max(0, ...Object.keys(activeModel.nodes).map(Number)) + 1;
-        const wx = (clickX - padL) / scale + minX;
-        const wy = (340 - padB - clickY) / scale + minY;
-        activeModel.nodes[newId] = {
-          id: newId,
-          x: Math.round(wx * 2) / 2,
-          y: Math.round(wy * 2) / 2,
-          label: "J" + newId,
-          support: null,
-          load: null
-        };
-        selectedNodeId = newId;
-        solveAndDraw(activeModel);
-        updateJointInspector();
-      }
-      return;
-    }
-
     if (hitNode) {
-      selectedNodeId = hitNode.id;
-      if (currentTool === "load") {
-        const curMag = hitNode.load ? hitNode.load.mag : getNum("loadP", 10);
-        const curAng = hitNode.load ? hitNode.load.angle : 90;
-        hitNode.load = { mag: curMag, angle: curAng };
-      } else if (currentTool === "support" && !hitNode.support) {
-        hitNode.support = "pin";
-      }
-      updateJointInspector();
-      solveAndDraw(activeModel);
+      selectOrApplyJoint(hitNode.id);
     } else {
       selectedNodeId = null;
       updateJointInspector();
       solveAndDraw(activeModel);
     }
   });
+
+  function selectOrApplyJoint(id) {
+    const hitNode = activeModel.nodes[id];
+    if (!hitNode) return;
+
+    if (currentTool === "erase") {
+      delete activeModel.nodes[id];
+      activeModel.elems = activeModel.elems.filter(el => el.ni !== id && el.nj !== id);
+      selectedNodeId = null;
+      solveAndDraw(activeModel);
+      updateJointInspector();
+      return;
+    }
+
+    if (currentTool === "member") {
+      if (!pendingMemberNode) {
+        pendingMemberNode = id;
+        selectedNodeId = id;
+        updateJointInspector();
+        solveAndDraw(activeModel);
+      } else {
+        const ni = pendingMemberNode, nj = id;
+        if (ni !== nj && !activeModel.elems.some(el => (el.ni === ni && el.nj === nj) || (el.ni === nj && el.nj === ni))) {
+          activeModel.elems.push({ ni, nj });
+        }
+        pendingMemberNode = null;
+        solveAndDraw(activeModel);
+      }
+      return;
+    }
+
+    selectedNodeId = id;
+    if (currentTool === "load") {
+      const curMag = hitNode.load ? hitNode.load.mag : getNum("loadP", 10);
+      const curAng = hitNode.load ? hitNode.load.angle : 90;
+      hitNode.load = { mag: curMag, angle: curAng };
+    } else if (currentTool === "support") {
+      hitNode.support = hitNode.support === null ? "pin" : hitNode.support === "pin" ? "roller" : null;
+    }
+    updateJointInspector();
+    solveAndDraw(activeModel);
+  }
 
   runTemplate();
 });
