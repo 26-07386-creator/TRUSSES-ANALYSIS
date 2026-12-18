@@ -33,11 +33,7 @@
     padding: 20px 24px;
     margin-bottom: 22px;
   }
-  .card h2 {
-    margin: 0 0 6px 0;
-    font-size: 18px;
-    color: #0b1d3a;
-  }
+  .card h2 { margin: 0 0 6px 0; font-size: 18px; color: #0b1d3a; }
   .badge {
     display: inline-block;
     background: #e8f1fb;
@@ -270,12 +266,7 @@
     padding: 14px 18px;
     margin-bottom: 16px;
   }
-  .steps-box h3 {
-    margin: 0 0 10px 0;
-    font-size: 13px;
-    font-weight: 700;
-    color: #0b1d3a;
-  }
+  .steps-box h3 { margin: 0 0 10px 0; font-size: 13px; font-weight: 700; color: #0b1d3a; }
   .steps-box ul {
     margin: 0;
     padding-left: 18px;
@@ -296,16 +287,8 @@
     border-radius: 7px;
     padding: 14px 16px;
   }
-  .result-card .r-label {
-    font-size: 11px;
-    color: #cbd5e1;
-    margin-bottom: 6px;
-  }
-  .result-card .r-value {
-    font-size: 20px;
-    font-weight: 700;
-    color: #facc15;
-  }
+  .result-card .r-label { font-size: 11px; color: #cbd5e1; margin-bottom: 6px; }
+  .result-card .r-value { font-size: 20px; font-weight: 700; color: #facc15; }
 
   .member-table {
     width: 100%;
@@ -320,20 +303,6 @@
   }
   .member-table th { background: #0b1d3a; color: #fff; }
   .member-table tr:nth-child(even) { background: #f8fafc; }
-
-  .btn-run {
-    margin-top: 12px;
-    background: #0b1d3a;
-    color: #fff;
-    border: none;
-    padding: 9px 16px;
-    font-size: 12.5px;
-    font-weight: 600;
-    border-radius: 6px;
-    cursor: pointer;
-    width: 100%;
-  }
-  .btn-run:hover { background: #16325c; }
 
   @media (max-width: 860px) {
     .top-grid { grid-template-columns: 1fr; }
@@ -351,9 +320,7 @@
 
 <div class="main-wrap">
 
-  <!-- ========================================================= -->
-  <!-- SOLVER 1 (UNCHANGED): 2D Truss Analysis                   -->
-  <!-- ========================================================= -->
+  <!-- SOLVER 1 (UNCHANGED) -->
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
     <div class="badge">Source: Lecture Example — Pratt, Howe, Warren, K-Truss, Roofs &amp; Wall Cantilever</div>
@@ -483,9 +450,7 @@
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SOLVER 1.1: Image 1 — Pratt Roof (15 kN, 4.5 m)           -->
-  <!-- ========================================================= -->
+  <!-- SOLVER 1.1 -->
   <div class="card">
     <h2>Solver 1.1: Pratt Roof Truss (15 kN, 4.5 m height)</h2>
     <div class="badge">Image 1 — A(0,0), C(1.8,0), F(3.6,0), H(5.4,0), G(7.2,0); B(1.8,2.25), D(3.6,4.5), E(5.4,2.25); 13 members</div>
@@ -532,9 +497,7 @@
     <table class="member-table" id="table1_1"></table>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SOLVER 1.2: Image 2 — Fig. P6.67 Roof Truss               -->
-  <!-- ========================================================= -->
+  <!-- SOLVER 1.2 -->
   <div class="card">
     <h2>Solver 1.2: Roof Truss — Fig. P6.67 (16 kN, 6 m height)</h2>
     <div class="badge">Image 2 — Three-pinned roof truss; 6 panels × 1.8 m; heights 2.5 m / 6 m; loads 8 kN, 4 kN, 16 kN; asks DF, DG, EG</div>
@@ -589,12 +552,10 @@
     <table class="member-table" id="table1_2"></table>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- SOLVER 1.3: Image 3 — Fig. 3.47 Pratt Roof Truss          -->
-  <!-- ========================================================= -->
+  <!-- SOLVER 1.3 (FIXED) -->
   <div class="card">
     <h2>Solver 1.3: Pratt Roof Truss — Fig. 3.47 (20 m height)</h2>
-    <div class="badge">Image 3 — 6 loadings: 5 kN at A, B, D, E and 15 kN at C; spacing 10 m–15 m–15 m–10 m; height 20 m; 8 joints, 13 members</div>
+    <div class="badge">Image 3 — 6 loadings: 5 kN at A, B, D, E and 15 kN at C; spacing 10 m–15 m–15 m–10 m; height 20 m; 8 joints, 13 members; ONLY Pin at A and Roller at E</div>
 
     <div class="top-grid">
       <div class="diagram-box">
@@ -635,11 +596,11 @@
       </div>
       <div class="result-card">
         <div class="r-label">Reaction at A (Ay)</div>
-        <div class="r-value" id="s13_ry">22.50 kN (↑)</div>
+        <div class="r-value" id="s13_ry">17.50 kN (↑)</div>
       </div>
       <div class="result-card">
         <div class="r-label">Reaction at E (Ey)</div>
-        <div class="r-value" id="s13_re">22.50 kN (↑)</div>
+        <div class="r-value" id="s13_re">17.50 kN (↑)</div>
       </div>
     </div>
 
@@ -1289,7 +1250,7 @@ function solveTrussCore(nodes, elems, loads, supports) {
   return { forces, R: Rmap };
 }
 
-function drawExtra(svgId, nodes, elems, forces, loads) {
+function drawExtra(svgId, nodes, elems, forces, loads, supports) {
   const svg = document.getElementById(svgId);
   const nodeList = Object.entries(nodes);
   const xs = nodeList.map(([id, p]) => p[0]);
@@ -1327,13 +1288,16 @@ function drawExtra(svgId, nodes, elems, forces, loads) {
 
   nodeList.forEach(([id, [x, y]]) => {
     const sx = toX(x), sy = toY(y);
-    if (id === "A") {
-      s += `<polygon points="${sx},${sy+3} ${sx-10},${sy+17} ${sx+10},${sy+17}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
-      s += `<line x1="${sx-13}" y1="${sy+17}" x2="${sx+13}" y2="${sy+17}" stroke="#0f172a" stroke-width="1.8"/>`;
-    } else if (id === "G" || id === "E") {
-      s += `<polygon points="${sx},${sy+3} ${sx-9},${sy+14} ${sx+9},${sy+14}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
-      s += `<circle cx="${sx-5}" cy="${sy+17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
-      s += `<circle cx="${sx+5}" cy="${sy+17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
+    // Draw supports ONLY if in supports map (so no center roller on G in Solver 1.3!)
+    if (supports && supports[id]) {
+      if (supports[id].fixX && supports[id].fixY) {
+        s += `<polygon points="${sx},${sy+3} ${sx-10},${sy+17} ${sx+10},${sy+17}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
+        s += `<line x1="${sx-13}" y1="${sy+17}" x2="${sx+13}" y2="${sy+17}" stroke="#0f172a" stroke-width="1.8"/>`;
+      } else if (!supports[id].fixX && supports[id].fixY) {
+        s += `<polygon points="${sx},${sy+3} ${sx-9},${sy+14} ${sx+9},${sy+14}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
+        s += `<circle cx="${sx-5}" cy="${sy+17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
+        s += `<circle cx="${sx+5}" cy="${sy+17}" r="2.5" fill="none" stroke="#0f172a" stroke-width="1.2"/>`;
+      }
     }
     if (loads && loads[id] && loads[id].fy < 0) {
       const P = Math.abs(loads[id].fy);
@@ -1378,23 +1342,19 @@ function solveSolver11() {
     ["B","C"],["D","F"],["E","H"],["B","F"],["E","F"]
   ];
   const loads = {
-    A: { fx: 0, fy: -P },
-    B: { fx: 0, fy: -P },
-    D: { fx: 0, fy: -P },
-    E: { fx: 0, fy: -P },
-    G: { fx: 0, fy: -P }
+    A: { fx: 0, fy: -P }, B: { fx: 0, fy: -P }, D: { fx: 0, fy: -P },
+    E: { fx: 0, fy: -P }, G: { fx: 0, fy: -P }
   };
   const supports = { A: { fixX: true, fixY: true }, G: { fixX: false, fixY: true } };
 
   const res = solveTrussCore(nodes, elems, loads, supports);
-  drawExtra("svg1_1", nodes, elems, res.forces, loads);
+  drawExtra("svg1_1", nodes, elems, res.forces, loads, supports);
 
   const RyA = res.R["A"][1] / 1000;
   const RyG = res.R["G"][1] / 1000;
   document.getElementById("s11_rx").textContent = `${Math.abs(res.R["A"][0]/1000).toFixed(2)} kN (→)`;
   document.getElementById("s11_ry").textContent = `${RyA.toFixed(2)} kN (↑)`;
   document.getElementById("s11_rg").textContent = `${RyG.toFixed(2)} kN (↑)`;
-
   document.getElementById("steps1_1").innerHTML = `
     <li>Total downward load = 5(${P}) = ${(5*P).toFixed(2)} kN</li>
     <li>Symmetry: Ay = Gy = ${((5*P)/2).toFixed(2)} kN</li>
@@ -1410,7 +1370,6 @@ function solveSolver12() {
   const pCenter = parseFloat(document.getElementById("s12_pCenter").value) || 0;
   const h = parseFloat(document.getElementById("s12_height").value) || 6;
 
-  // 6 panels x 1.8m = 10.8m total, 3-pin/roof symmetric shape
   const nodes = {
     A: [0, 0], B: [1.8, h*0.3333], C: [3.6, h*0.6667], D: [5.4, h],
     E: [7.2, h*0.6667], F: [9.0, h*0.3333], G: [10.8, 0],
@@ -1422,18 +1381,14 @@ function solveSolver12() {
     ["B","H"],["C","H"],["C","J"],["D","J"],["E","J"],["E","L"],["F","L"]
   ];
   const loads = {
-    A: { fx: 0, fy: -pOuter },
-    B: { fx: 0, fy: -pOuter },
-    C: { fx: 0, fy: -pInner },
-    D: { fx: 0, fy: -pCenter },
-    E: { fx: 0, fy: -pInner },
-    F: { fx: 0, fy: -pOuter },
-    G: { fx: 0, fy: -pOuter }
+    A: { fx: 0, fy: -pOuter }, B: { fx: 0, fy: -pOuter }, C: { fx: 0, fy: -pInner },
+    D: { fx: 0, fy: -pCenter }, E: { fx: 0, fy: -pInner },
+    F: { fx: 0, fy: -pOuter }, G: { fx: 0, fy: -pOuter }
   };
   const supports = { A: { fixX: true, fixY: true }, G: { fixX: false, fixY: true } };
 
   const res = solveTrussCore(nodes, elems, loads, supports);
-  drawExtra("svg1_2", nodes, elems, res.forces, loads);
+  drawExtra("svg1_2", nodes, elems, res.forces, loads, supports);
 
   const RyA = res.R["A"][1] / 1000;
   const RyG = res.R["G"][1] / 1000;
@@ -1453,22 +1408,25 @@ function solveSolver12() {
   renderExtraTable("table1_2", elems, res.forces);
 }
 
-/* ---------- SOLVER 1.3 (IMAGE 3 - Fig 3.47) ---------- */
+/* ---------- SOLVER 1.3 (IMAGE 3 - Fig 3.47) FIXED ---------- */
 function solveSolver13() {
   const pEnd = parseFloat(document.getElementById("s13_pEnd").value) || 0;
   const pInner = parseFloat(document.getElementById("s13_pInner").value) || 0;
   const pCenter = parseFloat(document.getElementById("s13_pCenter").value) || 0;
   const h = parseFloat(document.getElementById("s13_height").value) || 20;
 
-  // Fig 3.47: A(0,0), F(10,0), G(25,0), H(40,0), E(50,0); B(10,10), C(25,20), D(40,10)
+  // Fig 3.47: A(0,0), F(10,0), G(25,0), H(40,0), E(50,0); B(10,h/2), C(25,h), D(40,h/2)
+  // 13 members: AB, BC, CD, DE | AF, FG, GH, HE | BF, CG, DH (verticals) | BG, DG (diagonals)
+  // Supports: ONLY A (Pin) and E (Roller) — NO roller at G!
   const nodes = {
     A: [0, 0], F: [10, 0], G: [25, 0], H: [40, 0], E: [50, 0],
     B: [10, h*0.5], C: [25, h], D: [40, h*0.5]
   };
   const elems = [
-    ["A","B"],["B","C"],["C","D"],["D","E"],
-    ["A","F"],["F","G"],["G","H"],["H","E"],
-    ["B","F"],["B","G"],["C","G"],["C","H"],["D","H"]
+    ["A","B"],["B","C"],["C","D"],["D","E"], // 4 rafters
+    ["A","F"],["F","G"],["G","H"],["H","E"], // 4 bottom chord
+    ["B","F"],["C","G"],["D","H"],           // 3 verticals
+    ["B","G"],["D","G"]                      // 2 diagonals inward to G
   ];
   const loads = {
     A: { fx: 0, fy: -pEnd },
@@ -1477,10 +1435,13 @@ function solveSolver13() {
     D: { fx: 0, fy: -pInner },
     E: { fx: 0, fy: -pEnd }
   };
-  const supports = { A: { fixX: true, fixY: true }, E: { fixX: false, fixY: true } };
+  const supports = {
+    A: { fixX: true, fixY: true },
+    E: { fixX: false, fixY: true }
+  };
 
   const res = solveTrussCore(nodes, elems, loads, supports);
-  drawExtra("svg1_3", nodes, elems, res.forces, loads);
+  drawExtra("svg1_3", nodes, elems, res.forces, loads, supports);
 
   const RyA = res.R["A"][1] / 1000;
   const RyE = res.R["E"][1] / 1000;
@@ -1492,6 +1453,7 @@ function solveSolver13() {
     <li>Total downward load = 2(${pEnd}) + 2(${pInner}) + ${pCenter} = ${(2*pEnd + 2*pInner + pCenter).toFixed(2)} kN</li>
     <li>Symmetry: Ay = Ey = ${((2*pEnd + 2*pInner + pCenter)/2).toFixed(2)} kN</li>
     <li>ΣF<sub>x</sub> = 0 ⇒ Ax = 0.00 kN</li>
+    <li>Members: 4 rafters + 4 bottom + 3 verticals + 2 diagonals (BG, DG) = 13 members</li>
   `;
   renderExtraTable("table1_3", elems, res.forces);
 }
