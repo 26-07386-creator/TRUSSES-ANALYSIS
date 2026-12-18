@@ -569,10 +569,10 @@
     <table class="member-table" id="table1_2"></table>
   </div>
 
-  <!-- SOLVER 1.3 (WALL CANTILEVER — EXACT IMAGE) -->
+  <!-- SOLVER 1.3 (WALL CANTILEVER — EXACT IMAGE, TWO WALL PINS) -->
   <div class="card">
     <h2>Solver 1.3: Wall Cantilever Truss</h2>
-    <div class="badge">Image 3 — Wall cantilever: A(0,5), B(0,0); C(3,5), D(3,2.5); E(6,5), F(6,1.25); G(9,5), H(9,2.5); J(12,5); 4 × 20 kN downward at C, E, G, J; spacing 3 m; height 5 m; 13 members</div>
+    <div class="badge">Image 3 — Wall cantilever: A(0,5), B(0,0); C(3,5), D(3,2.5); E(6,5), F(6,1.25); G(9,5), H(9,2.5); J(12,5); 4 × 20 kN downward at C, E, G, J; spacing 3 m; height 5 m; 13 members; Pin at A &amp; Pin at B (wall)</div>
 
     <div class="top-grid">
       <div class="diagram-box">
@@ -1290,24 +1290,19 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
   // Panel dimension line at top (for cantilever/wall)
   if (meta.panelsTop && meta.panelDx) {
     const dimY = 26;
-    const xsPanel = [...new Set(nodeList.map(([id, p]) => p[0]))].sort((a, b) => a - b);
-    // Only top chord x positions (y === maxY)
     const topXs = [...new Set(nodeList.filter(([id, p]) => Math.abs(p[1] - maxY) < 1e-6).map(([id, p]) => p[0]))].sort((a, b) => a - b);
     for (let i = 0; i < topXs.length - 1; i++) {
       const xa = toX(topXs[i]), xb = toX(topXs[i + 1]);
       s += `<line x1="${xa}" y1="${dimY}" x2="${xb}" y2="${dimY}" stroke="#334155" stroke-width="1.3"/>`;
       s += `<line x1="${xa}" y1="${dimY - 5}" x2="${xa}" y2="${dimY + 5}" stroke="#334155" stroke-width="1.3"/>`;
       s += `<line x1="${xb}" y1="${dimY - 5}" x2="${xb}" y2="${dimY + 5}" stroke="#334155" stroke-width="1.3"/>`;
-      // arrows
       s += `<polygon points="${xa + 1},${dimY} ${xa + 7},${dimY - 3} ${xa + 7},${dimY + 3}" fill="#334155"/>`;
       s += `<polygon points="${xb - 1},${dimY} ${xb - 7},${dimY - 3} ${xb - 7},${dimY + 3}" fill="#334155"/>`;
       s += `<text x="${(xa + xb) / 2}" y="${dimY - 6}" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">${meta.panelDx.toFixed(1)} m</text>`;
     }
-    // vertical extension line at wall left
     const xWall = toX(minX);
     s += `<line x1="${xWall}" y1="${dimY - 5}" x2="${xWall}" y2="${toY(maxY)}" stroke="#94a3b8" stroke-width="1"/>`;
   } else {
-    // Span dimension line at bottom
     const spanY = vh - 26;
     const xLeft = toX(minX), xRight = toX(maxX);
     s += `<line x1="${xLeft}" y1="${spanY}" x2="${xRight}" y2="${spanY}" stroke="#2563eb" stroke-width="1.4"/>`;
@@ -1334,23 +1329,21 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
     s += `<text x="${hx - 8}" y="${(yTop + yBot) / 2}" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="end">H = ${h.toFixed(2)} m</text>`;
   }
 
-  // Wall hatching for wall-cantilever supports
+  // BOTH WALL PINS (naka-dikit sa wall, walang roller)
   if (meta.wallWall) {
-    const xw = toX(minX) - 6;
-    // top wall block
-    const yA = toY(nodes.A[1]), yB = toY(nodes.B[1]);
+    const xWallNode = toX(minX);
+    const xw = xWallNode - 8;
     const drawWallBlock = (yy) => {
-      s += `<rect x="${xw - 14}" y="${yy - 15}" width="16" height="30" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>`;
-      s += `<line x1="${xw - 12}" y1="${yy - 10}" x2="${xw - 4}" y2="${yy + 8}" stroke="#94a3b8" stroke-width="1"/>`;
-      s += `<line x1="${xw - 12}" y1="${yy + 2}" x2="${xw - 4}" y2="${yy + 16}" stroke="#94a3b8" stroke-width="1"/>`;
+      s += `<rect x="${xw - 18}" y="${yy - 16}" width="18" height="32" fill="#cbd5e1" stroke="#475569" stroke-width="1.3"/>`;
+      s += `<line x1="${xw - 16}" y1="${yy - 11}" x2="${xw - 3}" y2="${yy + 7}" stroke="#64748b" stroke-width="1"/>`;
+      s += `<line x1="${xw - 16}" y1="${yy - 1}" x2="${xw - 3}" y2="${yy + 17}" stroke="#64748b" stroke-width="1"/>`;
     };
-    // A: pin triangle pointing right
-    s += `<polygon points="${toX(nodes.A[0]) - 2},${yA} ${xw},${yA - 8} ${xw},${yA + 8}" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>`;
+    const yA = toY(nodes.A[1]), yB = toY(nodes.B[1]);
+    // Pin A: triangle naka-dikit sa wall
+    s += `<polygon points="${xWallNode - 1},${yA} ${xw},${yA - 9} ${xw},${yA + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
     drawWallBlock(yA);
-    // B: roller on wall
-    s += `<polygon points="${toX(nodes.B[0]) - 2},${yB} ${xw},${yB - 7} ${xw},${yB + 7}" fill="#cbd5e1" stroke="#334155" stroke-width="1.4"/>`;
-    s += `<circle cx="${xw - 3}" cy="${yB - 4}" r="2.3" fill="#fff" stroke="#334155" stroke-width="1.2"/>`;
-    s += `<circle cx="${xw - 3}" cy="${yB + 4}" r="2.3" fill="#fff" stroke="#334155" stroke-width="1.2"/>`;
+    // Pin B: triangle naka-dikit sa wall
+    s += `<polygon points="${xWallNode - 1},${yB} ${xw},${yB - 9} ${xw},${yB + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
     drawWallBlock(yB);
   }
 
@@ -1519,7 +1512,7 @@ function solveSolver12() {
   renderExtraTable("table1_2", elems, res.forces);
 }
 
-/* ---------- SOLVER 1.3: WALL CANTILEVER (EXACT IMAGE) ---------- */
+/* ---------- SOLVER 1.3: WALL CANTILEVER (EXACT IMAGE, TWO WALL PINS) ---------- */
 function solveSolver13() {
   const P = parseFloat(document.getElementById("s13_load").value) || 20;
   const h = parseFloat(document.getElementById("s13_height").value) || 5;
@@ -1545,14 +1538,10 @@ function solveSolver13() {
     J: [4 * dx, h]
   };
   const elems = [
-    // Top chord
-    ["A","C"], ["C","E"], ["E","G"], ["G","J"],
-    // Verticals
-    ["A","B"], ["C","D"], ["E","F"], ["G","H"],
-    // Bottom / inclined chord
-    ["B","D"], ["D","F"], ["F","H"], ["H","J"],
-    // Diagonals
-    ["A","D"], ["E","H"]
+    ["A","C"], ["C","E"], ["E","G"], ["G","J"],  // top chord
+    ["A","B"], ["C","D"], ["E","F"], ["G","H"],  // verticals
+    ["B","D"], ["D","F"], ["F","H"], ["H","J"],  // bottom chord
+    ["A","D"], ["E","H"]                         // diagonals
   ];
   const loads = {
     C: { fx: 0, fy: -P },
@@ -1560,16 +1549,16 @@ function solveSolver13() {
     G: { fx: 0, fy: -P },
     J: { fx: 0, fy: -P }
   };
-  // Wall supports: pin at A, roller/pin at B (both fix X; only A fixes Y to avoid overconstraint if needed)
+  // BOTH WALL PINS: A at (0,h) and B at (0,0) — parehong fixX & fixY
   const supports = {
     A: { fixX: true, fixY: true },
-    B: { fixX: true, fixY: false }
+    B: { fixX: true, fixY: true }
   };
 
   const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
   drawExtra("svg1_3", nodes, elems, res.forces, loads, supports, {
     vw: 560, vh: 340,
-    padL: 75, padR: 55, padT: 65, padB: 60,
+    padL: 85, padR: 55, padT: 65, padB: 60,
     panelsTop: true,
     panelDx: dx,
     heightLeft: true,
@@ -1583,16 +1572,16 @@ function solveSolver13() {
 
   document.getElementById("s13_rx").textContent = `${Math.abs(Ax).toFixed(2)} kN (${Ax >= 0 ? "→" : "←"})`;
   document.getElementById("s13_ry").textContent = `${Math.abs(Ay).toFixed(2)} kN (${Ay >= 0 ? "↑" : "↓"})`;
-  document.getElementById("s13_re").textContent = `${Math.abs(Bx).toFixed(2)} kN (${Bx >= 0 ? "→" : "←"})`;
+  document.getElementById("s13_re").textContent = `${Math.abs(By).toFixed(2)} kN (${By >= 0 ? "↑" : "↓"})`;
 
   document.getElementById("steps1_3").innerHTML = `
     <li>Geometry: Cantilever Span L = ${L.toFixed(2)} m (4 panels × ${dx.toFixed(2)} m), Height = ${h.toFixed(2)} m</li>
     <li>Total downward load = 4(${P}) = ${(4 * P).toFixed(2)} kN</li>
-    <li>Wall supports: Pin at A (Ax, Ay) and Roller at B (Bx only)</li>
-    <li>ΣF<sub>x</sub> = 0 ⇒ Ax + Bx = 0 ⇒ Ax = ${Ax.toFixed(2)} kN, Bx = ${Bx.toFixed(2)} kN</li>
-    <li>Moment about A (ΣM<sub>A</sub> = 0) at y = ${h.toFixed(2)} m ⇒ Bx = ${Bx.toFixed(2)} kN</li>
-    <li>ΣF<sub>y</sub> = 0 ⇒ Ay = ${Ay.toFixed(2)} kN (By = ${By.toFixed(2)} kN)</li>
-    <li>Members: 4 top + 4 verticals + 4 bottom/inclined + 2 diagonals = 14 listed, 13 unique (H-J = G-J shared? check table)</li>
+    <li>Wall supports: Pin at A at Pin at B (pareho naka-dikit sa wall)</li>
+    <li>ΣF<sub>x</sub> = 0 ⇒ Ax = ${Ax.toFixed(2)} kN, Bx = ${Bx.toFixed(2)} kN</li>
+    <li>Moment about B ⇒ Ay = ${Ay.toFixed(2)} kN</li>
+    <li>ΣF<sub>y</sub> = 0 ⇒ By = ${By.toFixed(2)} kN</li>
+    <li>Members: 4 top + 4 verticals + 4 bottom + 2 diagonals = 14 listed</li>
   `;
   renderExtraTable("table1_3", elems, res.forces);
 }
