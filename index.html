@@ -561,10 +561,10 @@
     <table class="member-table" id="table1_2"></table>
   </div>
 
-  <!-- SOLVER 1.3 (FIG. P6.10 — EXACT STRUCTURE) -->
+  <!-- SOLVER 1.3 (FIG. P6.9 — EXACT STRUCTURE) -->
   <div class="card">
-    <h2>Solver 1.3: Wall Cantilever Truss — Fig. P6.10</h2>
-    <div class="badge">Fig. P6.10 — Top chord A(0,2.5), B(2,2.5), C(4,2.5), D(6,2.5); bottom E(0,0), F(2,1.25), G(4,1.25); 4 × 12.5 kN at A, B, C, D; spacing 2 m; height 2.5 m; Pin at A &amp; Pin at E (wall)</div>
+    <h2>Solver 1.3: Wall Cantilever Truss — Fig. P6.9</h2>
+    <div class="badge">Fig. P6.9 — A(0,3.2), B(3,3.2), C(6,3.2); D(3,1.6), E(6,1.6); F(6,0); 8 kN downward at A; wall supports at C &amp; F; 3 m panels; 1.6 m height each; 9 members</div>
 
     <div class="top-grid">
       <div class="diagram-box">
@@ -575,11 +575,11 @@
         <div class="inputs-grid">
           <div class="input-group">
             <label>Applied Load P (kN)</label>
-            <input type="number" id="s13_load" value="12.5" step="any" oninput="solveSolver13()">
+            <input type="number" id="s13_load" value="8" step="any" oninput="solveSolver13()">
           </div>
           <div class="input-group">
             <label>Height (m)</label>
-            <input type="number" id="s13_height" value="2.5" step="any" oninput="solveSolver13()">
+            <input type="number" id="s13_height" value="3.2" step="any" oninput="solveSolver13()">
           </div>
           <div class="input-group">
             <label>Span / Total Length L (m)</label>
@@ -587,7 +587,7 @@
           </div>
           <div class="input-group">
             <label>Panel Spacing (m) <em style="font-weight:400;color:#64748b;">auto</em></label>
-            <input type="number" id="s13_panel" value="2" step="any" readonly style="background:#f1f5f9;color:#475569;">
+            <input type="number" id="s13_panel" value="3" step="any" readonly style="background:#f1f5f9;color:#475569;">
           </div>
         </div>
       </div>
@@ -600,16 +600,16 @@
 
     <div class="results-grid">
       <div class="result-card">
-        <div class="r-label">Horizontal Reaction at A (Ax)</div>
-        <div class="r-value" id="s13_rx">0.00 kN (→)</div>
+        <div class="r-label">Horizontal Reaction at C (Cx)</div>
+        <div class="r-value" id="s13_rx">0.00 kN (←)</div>
       </div>
       <div class="result-card">
-        <div class="r-label">Vertical Reaction at A (Ay)</div>
-        <div class="r-value" id="s13_ry">25.00 kN (↑)</div>
+        <div class="r-label">Vertical Reaction at C (Cy)</div>
+        <div class="r-value" id="s13_ry">8.00 kN (↑)</div>
       </div>
       <div class="result-card">
-        <div class="r-label">Vertical Reaction at E (Ey)</div>
-        <div class="r-value" id="s13_re">25.00 kN (↑)</div>
+        <div class="r-label">Vertical Reaction at F (Fy)</div>
+        <div class="r-value" id="s13_re">0.00 kN (↑)</div>
       </div>
     </div>
 
@@ -1329,26 +1329,26 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
     s += `<text x="${hx - 8}" y="${(yTop + yBot) / 2}" font-size="10.5" font-weight="700" fill="#7c3aed" text-anchor="end">H = ${h.toFixed(3)} m</text>`;
   }
 
-  // WALL SUPPORTS: dalawang pin sa A at E
-  if (meta.wallWall) {
-    const xWallNode = toX(minX);
-    const xw = xWallNode - 9;
-    const yA = toY(nodes.A[1]);
-    const yE = toY(nodes.E ? nodes.E[1] : (nodes.B ? nodes.B[1] : minY));
+  // WALL SUPPORTS SA KANAN (C at F)
+  if (meta.wallRight) {
+    const xWallNode = toX(maxX);
+    const xw = xWallNode + 9;
+    const yC = toY(nodes.C[1]);
+    const yF = toY(nodes.F[1]);
 
     const drawWallBlock = (yy) => {
-      s += `<rect x="${xw - 16}" y="${yy - 15}" width="16" height="30" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3"/>`;
-      s += `<line x1="${xw - 14}" y1="${yy - 10}" x2="${xw - 3}" y2="${yy + 8}" stroke="#94a3b8" stroke-width="1"/>`;
-      s += `<line x1="${xw - 14}" y1="${yy + 2}" x2="${xw - 3}" y2="${yy + 16}" stroke="#94a3b8" stroke-width="1"/>`;
+      s += `<rect x="${xw}" y="${yy - 15}" width="16" height="30" fill="#cbd5e1" stroke="#64748b" stroke-width="1.3"/>`;
+      s += `<line x1="${xw + 14}" y1="${yy - 10}" x2="${xw + 3}" y2="${yy + 8}" stroke="#94a3b8" stroke-width="1"/>`;
+      s += `<line x1="${xw + 14}" y1="${yy + 2}" x2="${xw + 3}" y2="${yy + 16}" stroke="#94a3b8" stroke-width="1"/>`;
     };
 
-    // Pin A
-    s += `<polygon points="${xWallNode - 1},${yA} ${xw},${yA - 9} ${xw},${yA + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
-    drawWallBlock(yA);
+    // Support C (pin sa wall, nakaturo pakaliwa)
+    s += `<polygon points="${xWallNode + 1},${yC} ${xw},${yC - 9} ${xw},${yC + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
+    drawWallBlock(yC);
 
-    // Pin E (bottom wall support)
-    s += `<polygon points="${xWallNode - 1},${yE} ${xw},${yE - 9} ${xw},${yE + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
-    drawWallBlock(yE);
+    // Support F (pin sa wall, nakaturo pakaliwa)
+    s += `<polygon points="${xWallNode + 1},${yF} ${xw},${yF - 9} ${xw},${yF + 9}" fill="#94a3b8" stroke="#1e293b" stroke-width="1.5"/>`;
+    drawWallBlock(yF);
   }
 
   elems.forEach(([ni, nj]) => {
@@ -1370,7 +1370,7 @@ function drawExtra(svgId, nodes, elems, forces, loads, supports, meta = {}) {
 
   nodeList.forEach(([id, [x, y]]) => {
     const sx = toX(x), sy = toY(y);
-    if (!meta.wallWall && supports && supports[id]) {
+    if (!meta.wallRight && !meta.wallWall && supports && supports[id]) {
       if (supports[id].fixX && supports[id].fixY) {
         s += `<polygon points="${sx},${sy + 3} ${sx - 10},${sy + 17} ${sx + 10},${sy + 17}" fill="none" stroke="#0f172a" stroke-width="1.8"/>`;
         s += `<line x1="${sx - 13}" y1="${sy + 17}" x2="${sx + 13}" y2="${sy + 17}" stroke="#0f172a" stroke-width="1.8"/>`;
@@ -1518,75 +1518,69 @@ function solveSolver12() {
   renderExtraTable("table1_2", elems, res.forces);
 }
 
-/* ---------- SOLVER 1.3: FIG. P6.10 ---------- */
+/* ---------- SOLVER 1.3: FIG. P6.9 ---------- */
 function solveSolver13() {
-  const P = parseFloat(document.getElementById("s13_load").value) || 12.5;
-  const h = parseFloat(document.getElementById("s13_height").value) || 2.5;
+  const P = parseFloat(document.getElementById("s13_load").value) || 8;
+  const h = parseFloat(document.getElementById("s13_height").value) || 3.2;
   let L = parseFloat(document.getElementById("s13_span").value) || 6;
   if (L < 0.5) L = 0.5;
-  const dx = L / 3;
+  const dx = L / 2;
   document.getElementById("s13_panel").value = dx.toFixed(2);
 
-  // FIG. P6.10 exact:
-  // Top: A(0,2.5), B(2,2.5), C(4,2.5), D(6,2.5)
-  // Bottom: E(0,0), F(2,1.25), G(4,1.25)
-  // A-E wall vertical; B-F, C-G verticals
-  // E-F, F-G, G-D bottom chord
-  // E-B, E-C, F-C, F-D diagonals
+  // FIG. P6.9 exact:
+  // Top chord y = h: A(0,h), B(dx,h), C(2dx,h)
+  // Mid chord y = h/2: D(dx,h/2), E(2dx,h/2)
+  // Bottom wall joint: F(2dx, 0)
+  // Wall supports at C and F
   const nodes = {
     A: [0, h],
     B: [dx, h],
     C: [2 * dx, h],
-    D: [3 * dx, h],
-    E: [0, 0],
-    F: [dx, h / 2],
-    G: [2 * dx, h / 2]
+    D: [dx, h / 2],
+    E: [2 * dx, h / 2],
+    F: [2 * dx, 0]
   };
   const elems = [
-    ["A","B"], ["B","C"], ["C","D"],
-    ["A","E"],
-    ["B","F"], ["C","G"],
-    ["E","F"], ["F","G"], ["G","D"],
-    ["E","B"], ["E","C"], ["F","C"], ["F","D"]
+    ["A","B"], ["B","C"],
+    ["D","E"],
+    ["B","D"], ["C","E"], ["E","F"],
+    ["A","D"], ["B","E"], ["D","F"]
   ];
   const loads = {
-    A: { fx: 0, fy: -P },
-    B: { fx: 0, fy: -P },
-    C: { fx: 0, fy: -P },
-    D: { fx: 0, fy: -P }
+    A: { fx: 0, fy: -P }
   };
   const supports = {
-    A: { fixX: true, fixY: true },
-    E: { fixX: true, fixY: true }
+    C: { fixX: true, fixY: true },
+    F: { fixX: true, fixY: true }
   };
 
   const res = attachLens(nodes, elems, solveTrussCore(nodes, elems, loads, supports));
   drawExtra("svg1_3", nodes, elems, res.forces, loads, supports, {
     vw: 620, vh: 340,
-    padL: 95, padR: 55, padT: 65, padB: 60,
+    padL: 65, padR: 85, padT: 65, padB: 75,
     panelsTop: true,
     panelDx: dx,
-    heightLeft: true,
-    wallWall: true
+    heightRight: true,
+    wallRight: true
   });
 
-  const Ax = res.R["A"][0] / 1000;
-  const Ay = res.R["A"][1] / 1000;
-  const Ex = res.R["E"][0] / 1000;
-  const Ey = res.R["E"][1] / 1000;
+  const Cx = res.R["C"][0] / 1000;
+  const Cy = res.R["C"][1] / 1000;
+  const Fy = res.R["F"][1] / 1000;
+  const Fx = res.R["F"][0] / 1000;
 
-  document.getElementById("s13_rx").textContent = `${Math.abs(Ax).toFixed(2)} kN (${Ax >= 0 ? "→" : "←"})`;
-  document.getElementById("s13_ry").textContent = `${Math.abs(Ay).toFixed(2)} kN (${Ay >= 0 ? "↑" : "↓"})`;
-  document.getElementById("s13_re").textContent = `${Math.abs(Ey).toFixed(2)} kN (${Ey >= 0 ? "↑" : "↓"})`;
+  document.getElementById("s13_rx").textContent = `${Math.abs(Cx).toFixed(2)} kN (${Cx >= 0 ? "→" : "←"})`;
+  document.getElementById("s13_ry").textContent = `${Math.abs(Cy).toFixed(2)} kN (${Cy >= 0 ? "↑" : "↓"})`;
+  document.getElementById("s13_re").textContent = `${Math.abs(Fy).toFixed(2)} kN (${Fy >= 0 ? "↑" : "↓"})`;
 
   document.getElementById("steps1_3").innerHTML = `
-    <li>Geometry: Fig. P6.10 — Span L = ${L.toFixed(2)} m (3 panels × ${dx.toFixed(2)} m), Height = ${h.toFixed(2)} m</li>
-    <li>Total downward load = 4(${P}) = ${(4 * P).toFixed(2)} kN</li>
-    <li>Wall supports: Pin at A and Pin at E (pareho naka-dikit sa wall)</li>
-    <li>ΣF<sub>x</sub> = 0 ⇒ Ax = ${Ax.toFixed(2)} kN, Ex = ${Ex.toFixed(2)} kN</li>
-    <li>Moment about E ⇒ Ay = ${Ay.toFixed(2)} kN</li>
-    <li>ΣF<sub>y</sub> = 0 ⇒ Ey = ${Ey.toFixed(2)} kN</li>
-    <li>Members: 4 top + 1 wall + 2 verticals + 3 bottom + 4 diagonals = 14 members</li>
+    <li>Geometry: Fig. P6.9 — Span L = ${L.toFixed(2)} m (2 panels × ${dx.toFixed(2)} m), Height = ${h.toFixed(2)} m (1.6 m + 1.6 m)</li>
+    <li>Applied load: ${P.toFixed(2)} kN downward at A</li>
+    <li>Wall supports: Pin at C and Pin at F (right wall)</li>
+    <li>ΣM<sub>F</sub> = 0 ⇒ Cy = ${Cy.toFixed(2)} kN</li>
+    <li>ΣF<sub>y</sub> = 0 ⇒ Fy = ${Fy.toFixed(2)} kN</li>
+    <li>ΣF<sub>x</sub> = 0 ⇒ Cx + Fx = 0 ⇒ Cx = ${Cx.toFixed(2)} kN, Fx = ${Fx.toFixed(2)} kN</li>
+    <li>Members: A-B, B-C, D-E, B-D, C-E, E-F, A-D, B-E, D-F = 9 members</li>
   `;
   renderExtraTable("table1_3", elems, res.forces);
 }
