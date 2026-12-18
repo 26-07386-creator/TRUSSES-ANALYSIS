@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Statics of Rigid Bodies — Interactive Truss Solver Portfolio</title>
+<title>Statics of Rigid Bodies — Interactive Solver Portfolio</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -15,25 +15,29 @@
   .top-header {
     background: #0b1d3a;
     color: #fff;
-    padding: 18px 26px;
+    padding: 16px 26px;
     border-bottom: 4px solid #f5b700;
   }
-  .top-header h1 { margin: 0 0 4px 0; font-size: 20px; }
+  .top-header h1 { margin: 0 0 4px 0; font-size: 20px; font-weight: 700; }
   .top-header p { margin: 0; font-size: 12px; color: #cbd5e1; }
 
   .main-wrap {
-    max-width: 1300px;
-    margin: 18px auto;
-    padding: 0 14px;
+    max-width: 1120px;
+    margin: 22px auto;
+    padding: 0 16px;
   }
   .card {
     background: #fff;
     border-radius: 10px;
     box-shadow: 0 2px 10px rgba(15,23,42,0.08);
-    padding: 18px 22px;
-    margin-bottom: 20px;
+    padding: 20px 24px;
+    margin-bottom: 22px;
   }
-  .card h2 { margin: 0 0 5px 0; font-size: 18px; color: #0b1d3a; }
+  .card h2 {
+    margin: 0 0 6px 0;
+    font-size: 18px;
+    color: #0b1d3a;
+  }
   .badge {
     display: inline-block;
     background: #e8f1fb;
@@ -42,35 +46,21 @@
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 5px;
-    margin-bottom: 14px;
-  }
-
-  .controls-panel {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 14px;
     margin-bottom: 16px;
   }
-  .tpl-title {
-    font-size: 11px;
-    font-weight: 700;
-    color: #b45309;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
+
   .tpl-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
   .tpl-btn {
     background: #172033;
     color: #e2e8f0;
     border: 1px solid #334155;
     border-radius: 6px;
-    padding: 9px 4px;
+    padding: 9px 6px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -82,33 +72,6 @@
     color: #facc15;
   }
 
-  .inputs-row {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-  }
-  .input-group label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    color: #334155;
-    margin-bottom: 3px;
-  }
-  .input-group input {
-    width: 100%;
-    padding: 8px 9px;
-    border: 1px solid #cbd5e1;
-    border-radius: 5px;
-    font-size: 12.5px;
-  }
-
-  .sim-shell {
-    background: #070b14;
-    border-radius: 10px;
-    border: 1px solid #1e293b;
-    overflow: hidden;
-    margin-bottom: 16px;
-  }
   .sim-toolbar {
     display: flex;
     flex-wrap: wrap;
@@ -116,8 +79,10 @@
     align-items: center;
     gap: 8px;
     background: #0f172a;
-    border-bottom: 1px solid #1e293b;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
     padding: 8px 12px;
+    margin-bottom: 14px;
   }
   .tool-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .tool-btn {
@@ -125,7 +90,7 @@
     color: #e2e8f0;
     border: 1px solid #334155;
     border-radius: 6px;
-    padding: 6px 11px;
+    padding: 7px 12px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -137,78 +102,62 @@
     border-color: #f59e0b;
   }
 
-  .sim-main {
+  .top-grid {
     display: grid;
-    grid-template-columns: 1fr 295px;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 16px;
   }
-  .stage-wrap {
-    background-color: #090d16;
-    background-image: radial-gradient(#1e293b 1px, transparent 1px);
-    background-size: 22px 22px;
+  .diagram-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
     position: relative;
-    display: flex;
-    flex-direction: column;
   }
-  .stage-topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    padding: 8px 12px;
-    border-bottom: 1px solid #1e293b;
-    background: #090d16;
-    font-family: Consolas, monospace;
-    font-size: 11.5px;
-  }
-  .status-badge {
-    background: #0f172a;
-    border: 1px solid #166534;
-    color: #4ade80;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-weight: 700;
-  }
-  .status-badge.warn { border-color: #854d0e; color: #facc15; }
-  .status-badge.bad { border-color: #991b1b; color: #f87171; }
-
   svg#trussSvg {
     width: 100%;
-    height: 440px;
+    height: 340px;
     display: block;
-    user-select: none;
     cursor: crosshair;
+    user-select: none;
   }
-  .canvas-hint {
-    position: absolute;
-    bottom: 8px;
-    left: 14px;
+  .sign-note {
     font-size: 11px;
-    color: #4ade80;
-    font-family: Consolas, monospace;
-    pointer-events: none;
+    color: #64748b;
+    margin-top: 4px;
   }
-  .stage-legend {
-    display: flex;
-    justify-content: flex-end;
-    gap: 14px;
-    padding: 6px 12px;
-    background: #090d16;
-    border-top: 1px solid #1e293b;
-    font-size: 11px;
-    color: #94a3b8;
-  }
-  .leg-item { display: flex; align-items: center; gap: 5px; }
-  .leg-line { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 
-  .sim-sidebar {
+  .inputs-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+  }
+  .input-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    font-size: 13px;
+    color: #0f172a;
+  }
+
+  .inspector-panel {
     background: #0d1424;
-    border-left: 1px solid #1e293b;
+    border: 1px solid #1e293b;
+    border-radius: 8px;
     padding: 12px 14px;
     color: #e2e8f0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    margin-top: 14px;
   }
   .side-title {
     color: #f59e0b;
@@ -218,21 +167,6 @@
     text-transform: uppercase;
     margin-bottom: 6px;
   }
-  .side-status { font-size: 13.5px; font-weight: 700; color: #4ade80; margin-bottom: 8px; }
-  .side-status.warn { color: #facc15; }
-  .side-status.bad { color: #f87171; }
-
-  .kv-row {
-    display: flex;
-    justify-content: space-between;
-    font-size: 12px;
-    padding: 4px 0;
-    border-bottom: 1px solid #1e293b;
-    color: #cbd5e1;
-    font-family: Consolas, monospace;
-  }
-  .kv-row strong { color: #f8fafc; }
-
   .joint-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -318,45 +252,65 @@
     width: 100%;
     margin-top: 6px;
   }
-
-  .bottom-grid {
-    display: grid;
-    grid-template-columns: 1.2fr 0.8fr;
-    gap: 16px;
-    margin-top: 16px;
+  .kv-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid #1e293b;
+    color: #cbd5e1;
+    font-family: Consolas, monospace;
   }
+  .kv-row strong { color: #f8fafc; }
+
   .steps-box {
     background: #f8fafc;
     border-left: 4px solid #0b1d3a;
     border-radius: 6px;
-    padding: 12px 16px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
   }
-  .steps-box h3 { margin: 0 0 8px 0; font-size: 13px; color: #0b1d3a; }
+  .steps-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b1d3a;
+  }
   .steps-box ul {
     margin: 0;
     padding-left: 18px;
-    font-size: 12px;
-    line-height: 1.7;
-    font-family: Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: #1e293b;
+    font-family: "Consolas", "Courier New", monospace;
   }
-  .result-cards {
+
+  .results-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
   }
-  .res-card {
+  .result-card {
     background: #0b1d3a;
     color: #fff;
     border-radius: 7px;
-    padding: 12px 14px;
+    padding: 14px 16px;
   }
-  .res-card .lbl { font-size: 11px; color: #cbd5e1; }
-  .res-card .val { font-size: 17px; font-weight: 700; color: #facc15; margin-top: 4px; }
+  .result-card .r-label {
+    font-size: 11px;
+    color: #cbd5e1;
+    margin-bottom: 6px;
+  }
+  .result-card .r-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #facc15;
+  }
 
   .member-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 10px;
+    margin-top: 12px;
     font-size: 12px;
   }
   .member-table th, .member-table td {
@@ -367,11 +321,10 @@
   .member-table th { background: #0b1d3a; color: #fff; }
   .member-table tr:nth-child(even) { background: #f8fafc; }
 
-  @media (max-width: 980px) {
-    .sim-main { grid-template-columns: 1fr; }
+  @media (max-width: 860px) {
+    .top-grid { grid-template-columns: 1fr; }
     .tpl-row { grid-template-columns: repeat(2, 1fr); }
-    .inputs-row { grid-template-columns: repeat(2, 1fr); }
-    .bottom-grid { grid-template-columns: 1fr; }
+    .results-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -379,165 +332,136 @@
 
 <div class="top-header">
   <h1>Statics of Rigid Bodies — Interactive Solver Portfolio</h1>
-  <p>Student Name: [26-07386-creator] &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; SI Units (kN, m, Pa)</p>
+  <p>Student Name: [MORANDARTE, RAIN S.] &nbsp;|&nbsp; Section: [CE 2110] &nbsp;|&nbsp; SI Units (kN, m, Pa)</p>
 </div>
 
 <div class="main-wrap">
   <div class="card">
     <h2>Solver 1: 2D Truss Analysis (Direct Stiffness Method)</h2>
-    <div class="badge">Fixed Pratt &amp; Howe (NO X-Crossing — Determinate for ALL Panels) + Dynamic Wall Cantilever</div>
+    <div class="badge">Source: Lecture Example — Pratt, Howe, Warren, K-Truss, Roofs &amp; Wall Cantilever</div>
 
-    <div class="controls-panel">
-      <div class="tpl-title">START FROM A TEMPLATE</div>
-      <div class="tpl-row">
-        <button class="tpl-btn" data-tpl="warren" onclick="selectTemplate('warren')">Warren</button>
-        <button class="tpl-btn active" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
-        <button class="tpl-btn" data-tpl="howe" onclick="selectTemplate('howe')">Howe</button>
-        <button class="tpl-btn" data-tpl="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
-        <button class="tpl-btn" data-tpl="pratt_roof" onclick="selectTemplate('pratt_roof')">Pratt roof</button>
-        <button class="tpl-btn" data-tpl="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
-        <button class="tpl-btn" data-tpl="triangle" onclick="selectTemplate('triangle')">Triangle</button>
-        <button class="tpl-btn" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
+    <div class="tpl-row">
+      <button class="tpl-btn" data-tpl="warren" onclick="selectTemplate('warren')">Warren</button>
+      <button class="tpl-btn active" data-tpl="pratt" onclick="selectTemplate('pratt')">Pratt</button>
+      <button class="tpl-btn" data-tpl="howe" onclick="selectTemplate('howe')">Howe</button>
+      <button class="tpl-btn" data-tpl="ktruss" onclick="selectTemplate('ktruss')">K-truss</button>
+      <button class="tpl-btn" data-tpl="pratt_roof" onclick="selectTemplate('pratt_roof')">Pratt roof</button>
+      <button class="tpl-btn" data-tpl="howe_roof" onclick="selectTemplate('howe_roof')">Howe roof</button>
+      <button class="tpl-btn" data-tpl="triangle" onclick="selectTemplate('triangle')">Triangle</button>
+      <button class="tpl-btn" data-tpl="cantilever" onclick="selectTemplate('cantilever')">Wall cantilever</button>
+    </div>
+
+    <div class="sim-toolbar">
+      <div class="tool-group">
+        <button class="tool-btn active" id="btnSelect" onclick="setTool('select')">↖ Select</button>
+        <button class="tool-btn" id="btnMember" onclick="setTool('member')">╱ Member</button>
+        <button class="tool-btn" id="btnSupport" onclick="setTool('support')">△ Support</button>
+        <button class="tool-btn" id="btnLoad" onclick="setTool('load')">⬇ Load</button>
+        <button class="tool-btn" id="btnErase" onclick="setTool('erase')">⌫ Erase</button>
+      </div>
+      <div class="tool-group">
+        <button class="tool-btn" onclick="resetCurrentTemplate()">↺ Reset Template</button>
+        <span style="font-size:11px;color:#94a3b8;">Click any joint or use ⬇ Load tool</span>
+      </div>
+    </div>
+
+    <div class="top-grid">
+      <div class="diagram-box">
+        <svg id="trussSvg" viewBox="0 0 500 340" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="sign-note">Sign Convention: +right, +up; +tension, -compression</div>
       </div>
 
-      <div class="inputs-row">
-        <div class="input-group">
-          <label>Panels</label>
-          <input type="number" id="panels" value="9" min="2" max="12" oninput="runTemplate()">
+      <div>
+        <div class="inputs-grid">
+          <div class="input-group">
+            <label>Panels</label>
+            <input type="number" id="panels" value="4" min="2" max="12" oninput="runTemplate()">
+          </div>
+          <div class="input-group">
+            <label>Span L (m)</label>
+            <input type="number" id="span" value="12" step="any" oninput="runTemplate()">
+          </div>
+          <div class="input-group">
+            <label>Height (m)</label>
+            <input type="number" id="height" value="3" step="any" oninput="runTemplate()">
+          </div>
+          <div class="input-group">
+            <label>Applied Load P (kN)</label>
+            <input type="number" id="loadP" value="10" step="any" oninput="runTemplate()">
+          </div>
         </div>
-        <div class="input-group">
-          <label>Span (m)</label>
-          <input type="number" id="span" value="12" step="any" oninput="runTemplate()">
-        </div>
-        <div class="input-group">
-          <label>Height (m)</label>
-          <input type="number" id="height" value="3" step="any" oninput="runTemplate()">
-        </div>
-        <div class="input-group">
-          <label>Default Load P (kN)</label>
-          <input type="number" id="loadP" value="10" step="any" oninput="runTemplate()">
+
+        <div class="inspector-panel">
+          <div class="side-title" id="inspectorTitle">JOINT INSPECTOR (SELECT A JOINT)</div>
+          <div class="joint-grid">
+            <div class="j-field">
+              <label>x (m)</label>
+              <input type="number" id="jX" step="0.5" onchange="updateSelectedJoint()">
+            </div>
+            <div class="j-field">
+              <label>y (m)</label>
+              <input type="number" id="jY" step="0.5" onchange="updateSelectedJoint()">
+            </div>
+          </div>
+
+          <div class="side-title">SUPPORT</div>
+          <div class="sup-row">
+            <button class="sup-btn" id="supNone" onclick="setJointSupport('none')">None</button>
+            <button class="sup-btn" id="supPin" onclick="setJointSupport('pin')">Pin</button>
+            <button class="sup-btn" id="supRoller" onclick="setJointSupport('roller')">Roller</button>
+          </div>
+
+          <div class="side-title">LOAD</div>
+          <div class="load-row">
+            <button class="dir-btn" onclick="stepLoad(-5)">−</button>
+            <input type="number" id="jLoadVal" value="0" step="1" onchange="updateSelectedLoad()">
+            <span style="font-size:11px;color:#94a3b8;">kN</span>
+            <button class="dir-btn" onclick="stepLoad(5)">+</button>
+          </div>
+
+          <div class="load-row">
+            <button class="dir-btn active" id="dirDown" onclick="setLoadAngle(90)" title="Downward">↓</button>
+            <button class="dir-btn" id="dirUp" onclick="setLoadAngle(-90)" title="Upward">↑</button>
+            <button class="dir-btn" id="dirLeft" onclick="setLoadAngle(180)" title="Left">←</button>
+            <button class="dir-btn" id="dirRight" onclick="setLoadAngle(0)" title="Right">→</button>
+            <input type="number" id="jLoadAngle" value="90" style="width:65px;" onchange="updateSelectedLoad()">
+          </div>
+
+          <button class="danger-btn" onclick="removeSelectedLoad()">Remove load</button>
+          <button class="danger-btn" style="background:#1e293b;color:#cbd5e1;border-color:#334155;" onclick="deleteSelectedJoint()">Delete joint</button>
+
+          <div class="side-title" style="margin-top:10px;">STRUCTURE CHECK</div>
+          <div class="kv-row"><span>members m</span><strong id="sideM">13</strong></div>
+          <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
+          <div class="kv-row"><span>joints j</span><strong id="sideJ">8</strong></div>
+          <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
+          <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">0.0 kN</strong></div>
         </div>
       </div>
     </div>
 
-    <div class="sim-shell">
-      <div class="sim-toolbar">
-        <div class="tool-group">
-          <button class="tool-btn active" id="btnSelect" onclick="setTool('select')">↖ Select</button>
-          <button class="tool-btn" id="btnMember" onclick="setTool('member')">╱ Member</button>
-          <button class="tool-btn" id="btnSupport" onclick="setTool('support')">△ Support</button>
-          <button class="tool-btn" id="btnLoad" onclick="setTool('load')">⬇ Load</button>
-          <button class="tool-btn" id="btnErase" onclick="setTool('erase')">⌫ Erase</button>
-        </div>
-        <div class="tool-group">
-          <button class="tool-btn" onclick="resetCurrentTemplate()">↺ Reset Template</button>
-          <span style="font-size:11px;color:#94a3b8;">grid 0.50 m &nbsp;|&nbsp; SI Units</span>
-        </div>
+    <div class="steps-box">
+      <h3>Step-by-Step Equilibrium Calculation</h3>
+      <ul id="stepList"><li>Computing...</li></ul>
+    </div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="r-label">Horizontal Reaction at A (Ax)</div>
+        <div class="r-value" id="resRx">0.00 kN (→)</div>
       </div>
-
-      <div class="sim-main">
-        <div class="stage-wrap">
-          <div class="stage-topbar">
-            <span style="color:#cbd5e1;">⚙ DISPLAY CONTROLS ▾</span>
-            <span id="topStatusBadge" class="status-badge">m + r = 33 + 3 = 2j = 36  rank 36/36  Stable · determinate</span>
-          </div>
-
-          <div style="position:relative;">
-            <svg id="trussSvg" viewBox="0 0 920 440" xmlns="http://www.w3.org/2000/svg"></svg>
-            <div class="canvas-hint" id="canvasHint">Pratt Truss (12.00 m span, 3.00 m height, 9 panels) — Click any joint or use Load tool to edit</div>
-          </div>
-
-          <div class="stage-legend">
-            <div class="leg-item"><span class="leg-line" style="background:#10b981;"></span> Tension</div>
-            <div class="leg-item"><span class="leg-line" style="background:#ef4444;"></span> Compression</div>
-            <div class="leg-item"><span class="leg-line" style="background:#64748b;"></span> Zero</div>
-            <div class="leg-item"><span class="leg-line" style="background:#f59e0b;"></span> Load</div>
-            <div class="leg-item"><span class="leg-line" style="background:#3b82f6;"></span> Reaction</div>
-          </div>
-        </div>
-
-        <div class="sim-sidebar">
-          <div id="jointInspector" style="border-bottom:1px solid #1e293b; padding-bottom:10px;">
-            <div class="side-title" id="inspectorTitle">JOINT INSPECTOR</div>
-            <div class="joint-grid">
-              <div class="j-field">
-                <label>x (m)</label>
-                <input type="number" id="jX" step="0.5" onchange="updateSelectedJoint()">
-              </div>
-              <div class="j-field">
-                <label>y (m)</label>
-                <input type="number" id="jY" step="0.5" onchange="updateSelectedJoint()">
-              </div>
-            </div>
-
-            <div class="side-title" style="margin-top:8px;">SUPPORT</div>
-            <div class="sup-row">
-              <button class="sup-btn" id="supNone" onclick="setJointSupport('none')">None</button>
-              <button class="sup-btn" id="supPin" onclick="setJointSupport('pin')">Pin</button>
-              <button class="sup-btn" id="supRoller" onclick="setJointSupport('roller')">Roller</button>
-            </div>
-
-            <div class="side-title" style="margin-top:8px;">LOAD</div>
-            <div class="load-row">
-              <button class="dir-btn" onclick="stepLoad(-5)">−</button>
-              <input type="number" id="jLoadVal" value="0" step="1" onchange="updateSelectedLoad()">
-              <span style="font-size:11px;color:#94a3b8;">kN</span>
-              <button class="dir-btn" onclick="stepLoad(5)">+</button>
-            </div>
-
-            <div class="load-row">
-              <button class="dir-btn active" id="dirDown" onclick="setLoadAngle(90)" title="Downward">↓</button>
-              <button class="dir-btn" id="dirUp" onclick="setLoadAngle(-90)" title="Upward">↑</button>
-              <button class="dir-btn" id="dirLeft" onclick="setLoadAngle(180)" title="Left">←</button>
-              <button class="dir-btn" id="dirRight" onclick="setLoadAngle(0)" title="Right">→</button>
-              <input type="number" id="jLoadAngle" value="90" style="width:65px;" onchange="updateSelectedLoad()">
-            </div>
-
-            <button class="danger-btn" onclick="removeSelectedLoad()">Remove load</button>
-            <button class="danger-btn" style="background:#1e293b;color:#cbd5e1;border-color:#334155;" onclick="deleteSelectedJoint()">Delete joint</button>
-          </div>
-
-          <div>
-            <div class="side-title">STRUCTURE CHECK</div>
-            <div class="side-status" id="sideStatus">Stable · statically determinate</div>
-            <div class="kv-row"><span>members m</span><strong id="sideM">33</strong></div>
-            <div class="kv-row"><span>reactions r</span><strong id="sideR">3</strong></div>
-            <div class="kv-row"><span>joints j</span><strong id="sideJ">18</strong></div>
-            <div class="kv-row"><span>m + r − 2j</span><strong id="sideDiff">0</strong></div>
-            <div class="kv-row"><span>rank of equations</span><strong id="sideRank">36/36</strong></div>
-            <div class="kv-row"><span>Max Member Force</span><strong id="sideMaxForce">10.0 kN</strong></div>
-          </div>
-        </div>
+      <div class="result-card">
+        <div class="r-label">Vertical Reaction at A (Ay)</div>
+        <div class="r-value" id="resRy">5.00 kN (↑)</div>
+      </div>
+      <div class="result-card">
+        <div class="r-label">Vertical Reaction at B (By)</div>
+        <div class="r-value" id="resR3">5.00 kN (↑)</div>
       </div>
     </div>
 
-    <div class="bottom-grid">
-      <div class="steps-box">
-        <h3>Step-by-Step Stiffness &amp; Equilibrium Calculation</h3>
-        <ul id="stepList"><li>Computing...</li></ul>
-        <div style="max-height:190px; overflow-y:auto; margin-top:10px;">
-          <table class="member-table" id="memberTable"></table>
-        </div>
-      </div>
-
-      <div class="result-cards">
-        <div class="res-card">
-          <div class="lbl">Left Support Rx</div>
-          <div class="val" id="resRx">0.00 kN</div>
-        </div>
-        <div class="res-card">
-          <div class="lbl">Left Support Ry</div>
-          <div class="val" id="resRy">5.00 kN ↑</div>
-        </div>
-        <div class="res-card">
-          <div class="lbl">Right Support Ry</div>
-          <div class="val" id="resR3">5.00 kN ↑</div>
-        </div>
-        <div class="res-card">
-          <div class="lbl">Max Axial Force</div>
-          <div class="val" id="resMax">10.00 kN</div>
-        </div>
-      </div>
+    <div style="max-height:200px; overflow-y:auto; margin-top:14px;">
+      <table class="member-table" id="memberTable"></table>
     </div>
   </div>
 </div>
@@ -596,33 +520,6 @@ function buildModel(type, panels, span, height, defaultP) {
   }
 
   if (type === "pratt") {
-    // EXACT PRATT TRUSS FOR ALL n >= 2 — NO X-CROSSING, ALWAYS DETERMINATE:
-    // Bottom: B0..Bn (n+1 nodes)
-    // Top: T1..T(n-1) (n-1 nodes)
-    // j = 2n => 2j = 4n
-    // Members:
-    //   Bottom chord: n
-    //   Top chord: n-2
-    //   End rafters: 2
-    //   Verticals B_i-T_i (i=1..n-1): n-1
-    //   Diagonals: n-2 total!
-    //     Left: T_k -> B_(k+1) for k=1..floor((n-1)/2)
-    //     Right: T_k -> B_(k-1) for k=ceil((n+1)/2)+? Wait:
-    //     For n=9 (odd, floor(9/2)=4):
-    //       Left diagonals: T1-B2, T2-B3, T3-B4, T4-B5 (4 diagonals)
-    //       Right diagonals: T6-B5, T7-B6, T8-B7 (3 diagonals)
-    //       Total diagonals = 7 = n - 2! NO DIAGONAL AT T5 (center-right vertical only)!
-    //       Check: T5 is at x=5dx, B5 at x=5dx -> vertical B5-T5; B4 at x=4dx -> T4-B5 slopes down-right.
-    //       Walang B4-T5, kaya WALANG X!
-    //     For n=4 (even, n/2=2):
-    //       Left: T1-B2 (1)
-    //       Right: T3-B2 (1) -> total 2 = n - 2!
-    //     For n=6 (even, n/2=3):
-    //       Left: T1-B2, T2-B3 (2)
-    //       Right: T4-B3, T5-B4 (2) -> total 4 = n - 2!
-    //     For n=8 (even, n/2=4):
-    //       Left: T1-B2, T2-B3, T3-B4 (3)
-    //       Right: T5-B4, T6-B5, T7-B6 (3) -> total 6 = n - 2!
     for (let i = 0; i <= n; i++) {
       addNode(i + 1, i * dx, 0, "B" + i, i === 0 ? "pin" : i === n ? "roller" : null);
     }
@@ -631,41 +528,21 @@ function buildModel(type, panels, span, height, defaultP) {
       addNode(topStart + (i - 1), i * dx, height, "T" + i);
     }
 
-    // Bottom chord (n)
     for (let i = 1; i <= n; i++) addElem(i, i + 1);
-    // Top chord (n-2)
     for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
-    // End rafters (2)
     addElem(1, topStart);
     addElem(topStart + (n - 2), n + 1);
-    // Verticals (n-1)
     for (let i = 1; i < n; i++) addElem(i + 1, topStart + (i - 1));
 
-    // Diagonals (n-2 total) — WALANG X:
     if (n % 2 === 0) {
-      const half = n / 2; // for n=4 -> 2, n=6 -> 3, n=8 -> 4
-      // Left: k=1..half-1: T_k -> B_(k+1)
-      for (let k = 1; k < half; k++) {
-        addElem(topStart + (k - 1), k + 2);
-      }
-      // Right: k=half+1..n-1: T_k -> B_(k-1)
-      for (let k = half + 1; k <= n - 1; k++) {
-        addElem(topStart + (k - 1), k);
-      }
+      const half = n / 2;
+      for (let k = 1; k < half; k++) addElem(topStart + (k - 1), k + 2);
+      for (let k = half + 1; k <= n - 1; k++) addElem(topStart + (k - 1), k);
       nodes[half + 1].load = { mag: defaultP, angle: 90 };
     } else {
-      // ODD n (5,7,9): half = floor(n/2)
-      // Left: k=1..half: T_k -> B_(k+1)
-      // Right: k=half+2..n-1: T_k -> B_(k-1)
-      // Skip k=half+1 (no diagonal at center vertical)
-      const half = Math.floor(n / 2); // for n=9 -> 4
-      for (let k = 1; k <= half; k++) {
-        addElem(topStart + (k - 1), k + 2); // T_k -> B_(k+1)
-      }
-      for (let k = half + 2; k <= n - 1; k++) {
-        addElem(topStart + (k - 1), k);     // T_k -> B_(k-1)
-      }
-      // Load at B_(half+1) (center bottom)
+      const half = Math.floor(n / 2);
+      for (let k = 1; k <= half; k++) addElem(topStart + (k - 1), k + 2);
+      for (let k = half + 2; k <= n - 1; k++) addElem(topStart + (k - 1), k);
       nodes[half + 2].load = { mag: defaultP, angle: 90 };
     }
 
@@ -706,7 +583,6 @@ function buildModel(type, panels, span, height, defaultP) {
       const y = height * (1 - Math.abs(i - half) / half);
       addNode(topStart + (i - 1), i * dx, y, "T" + i);
     }
-
     for (let i = 1; i <= n; i++) addElem(i, i + 1);
     addElem(1, topStart);
     for (let i = 0; i < n - 2; i++) addElem(topStart + i, topStart + i + 1);
@@ -844,13 +720,12 @@ function gaussSolve(A, b) {
 }
 
 function runTemplate() {
-  const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 9);
+  const panels = Math.max(2, parseInt(document.getElementById("panels").value) || 4);
   const span = getNum("span", 12);
   const height = getNum("height", 3);
   const defaultP = getNum("loadP", 10);
 
   activeModel = buildModel(currentTemplate, panels, span, height, defaultP);
-  document.getElementById("canvasHint").textContent = `${currentTemplate.toUpperCase()} Truss (${span.toFixed(2)} m span, ${height.toFixed(2)} m height, ${panels} panels) — Click any joint or use Load tool to edit`;
   solveAndDraw(activeModel);
   updateJointInspector();
 }
@@ -873,36 +748,6 @@ function solveAndDraw(model) {
   });
 
   const dofCheck = mCount + rCount - 2 * jCount;
-  const rank = Math.min(2 * jCount, mCount + rCount);
-
-  let statusText = `m + r = ${mCount} + ${rCount} = 2j = ${2 * jCount}  rank ${rank}/${2 * jCount}`;
-  let stability = "Stable · determinate";
-  let badgeClass = "status-badge";
-  let sideClass = "side-status";
-
-  if (dofCheck < 0 || mCount + rCount < 2 * jCount) {
-    statusText = `m + r = ${mCount} + ${rCount} < 2j = ${2 * jCount}  rank ${rank}/${2 * jCount}  Mechanism`;
-    stability = "Mechanism (free to fold)";
-    badgeClass = "status-badge bad";
-    sideClass = "side-status bad";
-  } else if (dofCheck > 0) {
-    statusText = `m + r = ${mCount} + ${rCount} > 2j = ${2 * jCount}  rank ${rank}/${2 * jCount}  Stable · indeterminate (${dofCheck})`;
-    stability = "Stable · statically indeterminate";
-    badgeClass = "status-badge warn";
-    sideClass = "side-status warn";
-  } else {
-    statusText += "  Stable · determinate";
-  }
-
-  document.getElementById("topStatusBadge").textContent = statusText;
-  document.getElementById("topStatusBadge").className = badgeClass;
-  document.getElementById("sideStatus").textContent = stability;
-  document.getElementById("sideStatus").className = sideClass;
-  document.getElementById("sideM").textContent = mCount;
-  document.getElementById("sideR").textContent = rCount;
-  document.getElementById("sideJ").textContent = jCount;
-  document.getElementById("sideDiff").textContent = (dofCheck > 0 ? "+" + dofCheck : dofCheck);
-  document.getElementById("sideRank").textContent = `${rank}/${2 * jCount}`;
 
   const E = 200e9, A = 100e-6;
   let K = Array.from({ length: ndof }, () => Array(ndof).fill(0));
@@ -943,7 +788,6 @@ function solveAndDraw(model) {
   for (let d = 0; d < ndof; d++) if (!fixed.has(d)) free.push(d);
 
   let u = Array(ndof).fill(0);
-  let solvedOk = true;
   try {
     if (free.length > 0) {
       const Kff = free.map(i => free.map(j => K[i][j]));
@@ -951,17 +795,13 @@ function solveAndDraw(model) {
       const uf = gaussSolve(Kff, Ff);
       free.forEach((d, i) => u[d] = uf[i]);
     }
-  } catch (e) {
-    solvedOk = false;
-  }
+  } catch (e) {}
 
   let R = Array(ndof).fill(0);
-  if (solvedOk) {
-    for (let i = 0; i < ndof; i++) {
-      let sum = 0;
-      for (let j = 0; j < ndof; j++) sum += K[i][j] * u[j];
-      R[i] = sum - F[i];
-    }
+  for (let i = 0; i < ndof; i++) {
+    let sum = 0;
+    for (let j = 0; j < ndof; j++) sum += K[i][j] * u[j];
+    R[i] = sum - F[i];
   }
 
   let forcesList = [];
@@ -981,27 +821,23 @@ function solveAndDraw(model) {
     if (Math.abs(axialkN) > maxForce) maxForce = Math.abs(axialkN);
   });
 
-  if (!solvedOk) forcesList.forEach(f => f.force = 0);
-
   drawSvg(svg, model, forcesList, R, idx);
+
+  document.getElementById("sideM").textContent = mCount;
+  document.getElementById("sideR").textContent = rCount;
+  document.getElementById("sideJ").textContent = jCount;
+  document.getElementById("sideDiff").textContent = (dofCheck > 0 ? "+" + dofCheck : dofCheck);
+  document.getElementById("sideMaxForce").textContent = `${maxForce.toFixed(1)} kN`;
 
   const supIds = nodeIds.filter(id => model.nodes[id].support);
   const s1 = supIds[0], s2 = supIds[supIds.length - 1];
-  let Rx1 = s1 ? R[2 * idx[s1]] / 1000 : 0;
+  let totalRx = supIds.reduce((acc, id) => acc + R[2 * idx[id]] / 1000, 0);
   let Ry1 = s1 ? R[2 * idx[s1] + 1] / 1000 : 0;
   let Ry2 = s2 ? R[2 * idx[s2] + 1] / 1000 : 0;
 
-  if (currentTemplate === "cantilever") {
-    let totalRx = supIds.reduce((acc, id) => acc + R[2 * idx[id]] / 1000, 0);
-    let totalRy = supIds.reduce((acc, id) => acc + R[2 * idx[id] + 1] / 1000, 0);
-    Rx1 = totalRx; Ry1 = totalRy; Ry2 = 0;
-  }
-
-  document.getElementById("resRx").textContent = `${Rx1.toFixed(2)} kN`;
-  document.getElementById("resRy").textContent = `${Ry1.toFixed(2)} kN ↑`;
-  document.getElementById("resR3").textContent = `${Ry2.toFixed(2)} kN ↑`;
-  document.getElementById("resMax").textContent = `${maxForce.toFixed(2)} kN`;
-  document.getElementById("sideMaxForce").textContent = `${maxForce.toFixed(2)} kN`;
+  document.getElementById("resRx").textContent = `${Math.abs(totalRx).toFixed(2)} kN (${totalRx >= 0 ? "→" : "←"})`;
+  document.getElementById("resRy").textContent = `${Math.abs(Ry1).toFixed(2)} kN (${Ry1 >= 0 ? "↑" : "↓"})`;
+  document.getElementById("resR3").textContent = `${Math.abs(Ry2).toFixed(2)} kN (${Ry2 >= 0 ? "↑" : "↓"})`;
 
   let html = `<tr><th>Member</th><th>Length (m)</th><th>Force (kN)</th><th>State</th></tr>`;
   forcesList.forEach(f => {
@@ -1019,9 +855,10 @@ function solveAndDraw(model) {
 
   document.getElementById("stepList").innerHTML = `
     <li>Template: <strong>${currentTemplate.toUpperCase()}</strong> | m = ${mCount}, r = ${rCount}, j = ${jCount} (2j = ${2 * jCount})</li>
-    <li>Stability: <strong>${stability}</strong> (m + r − 2j = ${dofCheck})</li>
-    <li>NO X-crossing: diagonals slope inward toward center bottom.</li>
-    <li>Max axial force = ${maxForce.toFixed(2)} kN | Reactions: Rx = ${Rx1.toFixed(2)} kN, Ry = ${Ry1.toFixed(2)} kN</li>
+    <li>Equilibrium: ΣF<sub>x</sub> = 0 ⇒ Ax = ${totalRx.toFixed(2)} kN</li>
+    <li>Moment about Pin A (ΣM<sub>A</sub> = 0) ⇒ By = ${Ry2.toFixed(2)} kN</li>
+    <li>Vertical Equilibrium (ΣF<sub>y</sub> = 0) ⇒ Ay = ${Ry1.toFixed(2)} kN</li>
+    <li>Max axial force = ${maxForce.toFixed(2)} kN</li>
   `;
 }
 
@@ -1033,31 +870,21 @@ function drawSvg(svg, model, forcesList, R, idx) {
   const minY = Math.min(...ys), maxY = Math.max(...ys);
   const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
 
-  const padL = 95, padR = 85, padT = 75, padB = 95;
-  const areaW = 920 - padL - padR;
-  const areaH = 440 - padT - padB;
+  const padL = 65, padR = 55, padT = 65, padB = 75;
+  const areaW = 500 - padL - padR;
+  const areaH = 340 - padT - padB;
   const scale = Math.min(areaW / w, areaH / h);
 
   const toX = x => padL + (x - minX) * scale + (areaW - w * scale) / 2;
-  const toY = y => 440 - padB - (y - minY) * scale;
+  const toY = y => 340 - padB - (y - minY) * scale;
 
   let s = "";
 
-  const xL = toX(minX), xR = toX(maxX), yTop = toY(maxY), yBot = toY(minY);
-  const dimX = currentTemplate === "cantilever" ? 860 : 32;
   s += `
-    <line x1="${dimX}" y1="${yTop}" x2="${dimX}" y2="${yBot}" stroke="#64748b" stroke-width="1.2"/>
-    <line x1="${dimX-5}" y1="${yTop}" x2="${dimX+5}" y2="${yTop}" stroke="#64748b" stroke-width="1.2"/>
-    <line x1="${dimX-5}" y1="${yBot}" x2="${dimX+5}" y2="${yBot}" stroke="#64748b" stroke-width="1.2"/>
-    <text x="${dimX-8}" y="${(yTop+yBot)/2}" fill="#94a3b8" font-size="11" text-anchor="middle"
-      transform="rotate(-90 ${dimX-8} ${(yTop+yBot)/2})">${h.toFixed(2)} m</text>
-  `;
-  const dimY = 405;
-  s += `
-    <line x1="${xL}" y1="${dimY}" x2="${xR}" y2="${dimY}" stroke="#64748b" stroke-width="1.2"/>
-    <line x1="${xL}" y1="${dimY-5}" x2="${xL}" y2="${dimY+5}" stroke="#64748b" stroke-width="1.2"/>
-    <line x1="${xR}" y1="${dimY-5}" x2="${xR}" y2="${dimY+5}" stroke="#64748b" stroke-width="1.2"/>
-    <text x="${(xL+xR)/2}" y="${dimY-4}" fill="#94a3b8" font-size="11" text-anchor="middle">${w.toFixed(2)} m</text>
+    <line x1="25" y1="25" x2="25" y2="85" stroke="#64748b" stroke-width="1.4"/>
+    <line x1="25" y1="85" x2="55" y2="85" stroke="#64748b" stroke-width="1.4"/>
+    <text x="30" y="35" font-size="10" fill="#334155">+y</text>
+    <text x="44" y="97" font-size="10" fill="#334155">+x</text>
   `;
 
   const fMap = {};
@@ -1072,110 +899,68 @@ function drawSvg(svg, model, forcesList, R, idx) {
     const x2 = toX(n2.x), y2 = toY(n2.y);
     const k = Math.min(ni, nj) + "-" + Math.max(ni, nj);
     const fVal = fMap[k];
-    let stroke = "#64748b", lbl = "";
+    let stroke = "#64748b";
     if (fVal !== undefined) {
       const absF = Math.abs(fVal);
-      if (absF < 0.05) { stroke = "#64748b"; lbl = "0 · R2"; }
-      else if (fVal < 0) { stroke = "#ef4444"; lbl = `${absF.toFixed(1)} C`; }
-      else { stroke = "#10b981"; lbl = `${absF.toFixed(1)} T`; }
+      if (absF < 0.05) stroke = "#64748b";
+      else if (fVal < 0) stroke = "#ef4444";
+      else stroke = "#10b981";
     }
-    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="5" stroke-linecap="round"/>`;
-    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-    let ly = my;
-    if (Math.abs(x1 - x2) < 1 && currentTemplate === "ktruss" && ((nodes[ni].label==="M2" && nodes[nj].label==="B2") || (nodes[nj].label==="M2" && nodes[ni].label==="B2"))) {
-      ly = my - 12;
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>`;
+  });
+
+  // Draw supports BELOW the joint circles so joint click target stays on top
+  nodeList.forEach(n => {
+    const sx = toX(n.x), sy = toY(n.y);
+    if (n.support === "pin" && currentTemplate !== "cantilever") {
+      s += `<polygon points="${sx},${sy+4} ${sx-11},${sy+20} ${sx+11},${sy+20}" fill="none" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<line x1="${sx-14}" y1="${sy+20}" x2="${sx+14}" y2="${sy+20}" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<text x="${sx}" y="${sy+32}" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">Pin</text>`;
+    } else if (n.support === "roller" && currentTemplate !== "cantilever") {
+      s += `<polygon points="${sx},${sy+4} ${sx-10},${sy+17} ${sx+10},${sy+17}" fill="none" stroke="#0f172a" stroke-width="2"/>`;
+      s += `<circle cx="${sx-6}" cy="${sy+21}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
+      s += `<circle cx="${sx+6}" cy="${sy+21}" r="3" fill="none" stroke="#0f172a" stroke-width="1.4"/>`;
+      s += `<text x="${sx}" y="${sy+33}" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">Roller</text>`;
     }
-    if (lbl) {
-      const wBox = lbl.length > 3 ? 58 : 48;
-      s += `<rect x="${mx-wBox/2}" y="${ly-9}" width="${wBox}" height="16" rx="3" fill="#0b101b" opacity="0.85"/>`;
-      s += `<text x="${mx}" y="${ly+3}" fill="${stroke === '#64748b' ? '#94a3b8' : stroke}" font-size="11" font-weight="700" text-anchor="middle">${lbl}</text>`;
+    if (currentTemplate === "cantilever" && (n.label === "W1" || n.label === "W2")) {
+      s += `<line x1="${sx-10}" y1="${sy-18}" x2="${sx-10}" y2="${sy+18}" stroke="#c084fc" stroke-width="2.5"/>`;
+      s += `<polygon points="${sx},${sy} ${sx-10},${sy-10} ${sx-10},${sy+10}" fill="none" stroke="#c084fc" stroke-width="1.6"/>`;
     }
   });
 
-  if (currentTemplate === "cantilever") {
-    [1, 2].forEach(id => {
-      const n = nodes[id];
-      if (!n) return;
-      const sx = toX(n.x), sy = toY(n.y);
-      s += `<line x1="${sx-12}" y1="${sy-22}" x2="${sx-12}" y2="${sy+22}" stroke="#c084fc" stroke-width="3"/>`;
-      s += `<polygon points="${sx},${sy} ${sx-12},${sy-12} ${sx-12},${sy+12}" fill="#1e1b4b" stroke="#c084fc" stroke-width="1.8"/>`;
-    });
-  }
-
+  // Draw loads
   nodeList.forEach(n => {
     const sx = toX(n.x), sy = toY(n.y);
-    const isSel = selectedNodeId === n.id;
-
-    if (n.support === "pin" && currentTemplate !== "cantilever") {
-      s += `<polygon points="${sx},${sy} ${sx-13},${sy+20} ${sx+13},${sy+20}" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/>`;
-      s += `<line x1="${sx-16}" y1="${sy+20}" x2="${sx+16}" y2="${sy+20}" stroke="#c084fc" stroke-width="2"/>`;
-    } else if (n.support === "roller") {
-      s += `<polygon points="${sx},${sy} ${sx-11},${sy+17} ${sx+11},${sy+17}" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/>`;
-      s += `<circle cx="${sx-7}" cy="${sy+21}" r="3.5" fill="none" stroke="#c084fc" stroke-width="1.5"/>`;
-      s += `<circle cx="${sx+7}" cy="${sy+21}" r="3.5" fill="none" stroke="#c084fc" stroke-width="1.5"/>`;
-    }
-
-    if (currentTemplate === "cantilever") {
-      if (n.support && R && idx[n.id] !== undefined) {
-        const ry = R[2 * idx[n.id] + 1] / 1000;
-        const rx = R[2 * idx[n.id]] / 1000;
-        if (Math.abs(rx) > 0.05) {
-          const ax1 = sx - 52, ax2 = sx - 22;
-          s += `<line x1="${ax1}" y1="${sy}" x2="${ax2}" y2="${sy}" stroke="#38bdf8" stroke-width="2.5"/>`;
-          s += `<polygon points="${ax2},${sy} ${ax2+(rx>0?7:-7)},${sy-5} ${ax2+(rx>0?7:-7)},${sy+5}" fill="#38bdf8"/>`;
-          s += `<text x="${ax1-8}" y="${sy+4}" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="end">${n.label} ${Math.abs(rx).toFixed(1)} ${rx > 0 ? "→" : "←"}</text>`;
-        }
-        if (Math.abs(ry) > 0.05) {
-          const dirUp = ry >= 0 ? 1 : -1;
-          const ay1 = sy + 48, ay2 = sy + 22;
-          s += `<line x1="${sx-28}" y1="${ay1}" x2="${sx-28}" y2="${ay2}" stroke="#38bdf8" stroke-width="2.5"/>`;
-          s += `<polygon points="${sx-28},${ay2-(dirUp>0?2:-2)} ${sx-33},${ay2+(dirUp>0?7:-7)} ${sx-23},${ay2+(dirUp>0?7:-7)}" fill="#38bdf8"/>`;
-          s += `<text x="${sx-46}" y="${ay1+12}" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="end">${n.label} ${Math.abs(ry).toFixed(1)} ${ry >= 0 ? "↑" : "↓"}</text>`;
-        }
-      }
-    } else if (n.support && R && idx[n.id] !== undefined) {
-      const ry = R[2 * idx[n.id] + 1] / 1000;
-      const rx = R[2 * idx[n.id]] / 1000;
-      if (Math.abs(ry) > 0.05) {
-        const dirUp = ry >= 0 ? 1 : -1;
-        const ay1 = sy + 52, ay2 = sy + 28;
-        s += `<line x1="${sx}" y1="${ay1}" x2="${sx}" y2="${ay2}" stroke="#38bdf8" stroke-width="2.5"/>`;
-        s += `<polygon points="${sx},${ay2-(dirUp>0?2:-2)} ${sx-5},${ay2+(dirUp>0?7:-7)} ${sx+5},${ay2+(dirUp>0?7:-7)}" fill="#38bdf8"/>`;
-        s += `<text x="${sx}" y="${ay1+14}" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">${n.label} ${Math.abs(ry).toFixed(1)} ${ry >= 0 ? "↑" : "↓"}</text>`;
-      }
-      if (Math.abs(rx) > 0.05) {
-        const ax1 = sx - 45, ax2 = sx - 20;
-        s += `<line x1="${ax1}" y1="${sy}" x2="${ax2}" y2="${sy}" stroke="#38bdf8" stroke-width="2.5"/>`;
-        s += `<text x="${ax1-6}" y="${sy+4}" fill="#38bdf8" font-size="10.5" font-weight="700" text-anchor="end">${n.label} ${Math.abs(rx).toFixed(1)} ${rx > 0 ? "→" : "←"}</text>`;
-      }
-    }
-
     if (n.load && n.load.mag !== 0) {
       const rad = n.load.angle * Math.PI / 180;
       const dirX = Math.cos(rad);
-      const dirY = Math.sin(rad);
-      const arrowLen = 44;
+      const dirY = Math.sin(rad); // 90 deg => +1 => downward in SVG
+
+      const arrowLen = 42;
       const tailX = sx - dirX * arrowLen;
       const tailY = sy - dirY * arrowLen;
+
       const px = -dirY, py = dirX;
       const h1x = sx - dirX * 10 + px * 5;
       const h1y = sy - dirY * 10 + py * 5;
       const h2x = sx - dirX * 10 - px * 5;
       const h2y = sy - dirY * 10 - py * 5;
 
-      if (Math.abs(dirY) > 0.5) {
-        s += `<rect x="${tailX-10}" y="${tailY-18}" width="20" height="7" rx="2" fill="#b45309"/>`;
-        s += `<rect x="${tailX-10}" y="${tailY-10}" width="20" height="7" rx="2" fill="#d97706"/>`;
-      }
-
-      s += `<line x1="${tailX}" y1="${tailY}" x2="${sx}" y2="${sy}" stroke="#f59e0b" stroke-width="3"/>`;
-      s += `<polygon points="${sx},${sy} ${h1x},${h1y} ${h2x},${h2y}" fill="#f59e0b"/>`;
-      s += `<text x="${tailX - dirX * 6}" y="${tailY - dirY * 6 - 14}" fill="#facc15" font-size="11.5" font-weight="700" text-anchor="middle">${n.load.mag.toFixed(1)} kN</text>`;
+      s += `<line x1="${tailX}" y1="${tailY}" x2="${sx}" y2="${sy}" stroke="#dc2626" stroke-width="2.5"/>`;
+      s += `<polygon points="${sx},${sy} ${h1x},${h1y} ${h2x},${h2y}" fill="#dc2626"/>`;
+      s += `<text x="${tailX - dirX * 6}" y="${tailY - dirY * 6 - 8}" font-size="11" font-weight="700" fill="#dc2626" text-anchor="middle">P (${n.load.mag} kN) @ ${n.load.angle}°</text>`;
     }
+  });
 
+  // Draw joints ON TOP with big invisible click target (r=20)
+  nodeList.forEach(n => {
+    const sx = toX(n.x), sy = toY(n.y);
+    const isSel = selectedNodeId === n.id;
+
+    s += `<circle cx="${sx}" cy="${sy}" r="20" fill="transparent" style="cursor:pointer;" data-joint="${n.id}"/>`;
     if (isSel) s += `<circle cx="${sx}" cy="${sy}" r="11" fill="none" stroke="#f59e0b" stroke-width="2.5"/>`;
-    s += `<circle cx="${sx}" cy="${sy}" r="5" fill="#f59e0b" stroke="#0b101b" stroke-width="1.5"/>`;
-    s += `<text x="${sx+8}" y="${sy-7}" fill="#e2e8f0" font-size="11.5" font-weight="700">${n.label}</text>`;
+    s += `<circle cx="${sx}" cy="${sy}" r="5.5" fill="#f59e0b" stroke="#0b1d3a" stroke-width="1.5" style="pointer-events:none;"/>`;
+    s += `<text x="${sx+8}" y="${sy-7}" font-size="11" font-weight="700" fill="#0b1d3a" style="pointer-events:none;">${n.label}</text>`;
   });
 
   svg.innerHTML = s;
@@ -1186,7 +971,7 @@ function updateJointInspector() {
   const n = activeModel.nodes[selectedNodeId];
   const title = document.getElementById("inspectorTitle");
   if (!n) {
-    title.textContent = "JOINT INSPECTOR (Select a joint)";
+    title.textContent = "JOINT INSPECTOR (SELECT A JOINT)";
     document.getElementById("jX").value = "";
     document.getElementById("jY").value = "";
     document.getElementById("jLoadVal").value = 0;
@@ -1269,86 +1054,89 @@ document.addEventListener("DOMContentLoaded", () => {
 
   svg.addEventListener("click", (e) => {
     if (!activeModel) return;
+
+    // Use data-joint attribute if clicked directly on transparent circle
+    const targetJoint = e.target.getAttribute("data-joint");
+    if (targetJoint) {
+      const id = parseInt(targetJoint);
+      selectOrApplyJoint(id);
+      return;
+    }
+
+    // Fallback: calculate nearest joint from click coords
     const rect = svg.getBoundingClientRect();
-    const clickX = ((e.clientX - rect.left) / rect.width) * 920;
-    const clickY = ((e.clientY - rect.top) / rect.height) * 440;
+    const clickX = ((e.clientX - rect.left) / rect.width) * 500;
+    const clickY = ((e.clientY - rect.top) / rect.height) * 340;
 
     const nodeList = Object.values(activeModel.nodes);
     const xs = nodeList.map(n => n.x), ys = nodeList.map(n => n.y);
     const minX = Math.min(...xs), maxX = Math.max(...xs);
     const minY = Math.min(...ys), maxY = Math.max(...ys);
     const w = Math.max(maxX - minX, 1), h = Math.max(maxY - minY, 1);
-    const padL = 95, padR = 85, padT = 75, padB = 95;
-    const areaW = 920 - padL - padR;
-    const areaH = 440 - padT - padB;
+    const padL = 65, padR = 55, padT = 65, padB = 75;
+    const areaW = 500 - padL - padR;
+    const areaH = 340 - padT - padB;
     const scale = Math.min(areaW / w, areaH / h);
     const toX = x => padL + (x - minX) * scale + (areaW - w * scale) / 2;
-    const toY = y => 440 - padB - (y - minY) * scale;
+    const toY = y => 340 - padB - (y - minY) * scale;
 
     let hitNode = null;
-    let minDist = 20;
+    let minDist = 25;
     nodeList.forEach(n => {
       const d = Math.hypot(toX(n.x) - clickX, toY(n.y) - clickY);
       if (d < minDist) { minDist = d; hitNode = n; }
     });
 
-    if (currentTool === "erase" && hitNode) {
-      delete activeModel.nodes[hitNode.id];
-      activeModel.elems = activeModel.elems.filter(el => el.ni !== hitNode.id && el.nj !== hitNode.id);
-      solveAndDraw(activeModel);
-      updateJointInspector();
-      return;
-    }
-
-    if (currentTool === "member") {
-      if (hitNode) {
-        if (!pendingMemberNode) {
-          pendingMemberNode = hitNode.id;
-          selectedNodeId = hitNode.id;
-          updateJointInspector();
-          solveAndDraw(activeModel);
-        } else {
-          const ni = pendingMemberNode, nj = hitNode.id;
-          if (ni !== nj && !activeModel.elems.some(el => (el.ni === ni && el.nj === nj) || (el.ni === nj && el.nj === ni))) {
-            activeModel.elems.push({ ni, nj });
-          }
-          pendingMemberNode = null;
-          solveAndDraw(activeModel);
-        }
-      } else {
-        const newId = Math.max(0, ...Object.keys(activeModel.nodes).map(Number)) + 1;
-        const wx = (clickX - padL) / scale + minX;
-        const wy = (440 - padB - clickY) / scale + minY;
-        activeModel.nodes[newId] = {
-          id: newId,
-          x: Math.round(wx * 2) / 2,
-          y: Math.round(wy * 2) / 2,
-          label: "J" + newId,
-          support: null,
-          load: null
-        };
-        selectedNodeId = newId;
-        solveAndDraw(activeModel);
-        updateJointInspector();
-      }
-      return;
-    }
-
     if (hitNode) {
-      selectedNodeId = hitNode.id;
-      if (currentTool === "load" && !hitNode.load) {
-        hitNode.load = { mag: getNum("loadP", 10), angle: 90 };
-      } else if (currentTool === "support" && !hitNode.support) {
-        hitNode.support = "pin";
-      }
-      updateJointInspector();
-      solveAndDraw(activeModel);
+      selectOrApplyJoint(hitNode.id);
     } else {
       selectedNodeId = null;
       updateJointInspector();
       solveAndDraw(activeModel);
     }
   });
+
+  function selectOrApplyJoint(id) {
+    const hitNode = activeModel.nodes[id];
+    if (!hitNode) return;
+
+    if (currentTool === "erase") {
+      delete activeModel.nodes[id];
+      activeModel.elems = activeModel.elems.filter(el => el.ni !== id && el.nj !== id);
+      selectedNodeId = null;
+      solveAndDraw(activeModel);
+      updateJointInspector();
+      return;
+    }
+
+    if (currentTool === "member") {
+      if (!pendingMemberNode) {
+        pendingMemberNode = id;
+        selectedNodeId = id;
+        updateJointInspector();
+        solveAndDraw(activeModel);
+      } else {
+        const ni = pendingMemberNode, nj = id;
+        if (ni !== nj && !activeModel.elems.some(el => (el.ni === ni && el.nj === nj) || (el.ni === nj && el.nj === ni))) {
+          activeModel.elems.push({ ni, nj });
+        }
+        pendingMemberNode = null;
+        solveAndDraw(activeModel);
+      }
+      return;
+    }
+
+    selectedNodeId = id;
+    if (currentTool === "load") {
+      const curMag = hitNode.load ? hitNode.load.mag : getNum("loadP", 10);
+      const curAng = hitNode.load ? hitNode.load.angle : 90;
+      hitNode.load = { mag: curMag, angle: curAng };
+    } else if (currentTool === "support") {
+      hitNode.support = hitNode.support === null ? "pin" : hitNode.support === "pin" ? "roller" : null;
+    }
+    updateJointInspector();
+    solveAndDraw(activeModel);
+  }
 
   runTemplate();
 });
